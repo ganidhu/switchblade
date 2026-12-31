@@ -22,41 +22,48 @@ test "the calculator is one selectable surface through the results header, scrol
     }
     let lv = root_viewport(st)
     let vs = LauncherViewState.new()
-    let preview = ui.Rect.new(ROW_PILL_X, ROOT_LIST_TOP + SECTION_HEADER_H, ROW_PILL_W, CALC_PREVIEW_H)
+    let preview = ui.Rect.new(ROOT_COL_X, ROOT_LIST_TOP, ROOT_COL_W, CALC_PREVIEW_H)
     assert lv.count == 21 && preview.h > ROW_H
-    assert lv.header_y(0.0, 1) == preview.bottom() + SECTION_GAP_H
-    assert app_hit_mode_row(st, SPINE_X, preview.y) == Option<u64>.Some(0)
-    assert app_hit_mode_row(st, SPINE_X, preview.bottom()) is .None
-    assert app_hit_mode_row(st, SPINE_X, lv.row_y(0.0, 1)) == Option<u64>.Some(1)
-    assert lv.end_row(0.0) == 5
+    assert app_hit_mode_row(st, ROOT_COL_X + PAD_INNER, preview.y) == Option<u64>.Some(0)
+    assert app_hit_mode_row(st, ROOT_COL_X + PAD_INNER, preview.bottom()) == Option<u64>.Some(1)
+    assert app_hit_mode_row(st, ROOT_COL_X + PAD_INNER, lv.row_y(0.0, 1)) == Option<u64>.Some(1)
+    assert lv.end_row(0.0) == 2
     assert lv.first_row(preview.bottom() - lv.top - 1.0) == 0
     assert lv.first_full_row(preview.bottom() - lv.top - 1.0) == 1
 
     app_step_list(mut st, mut vs, lv, KEY_DOWN, KeyMods {}, 1)
-    assert st.selected == 1 && st.scroll_y == 0.0
+    assert st.selected == 1 && st.scroll_y > 0.0
+    app_step_list(mut st, mut vs, lv, KEY_UP, KeyMods {}, 2)
+    assert st.selected == 0 && st.scroll_y == 0.0
     vs.ptr_in = true
-    vs.ptr_x = PANEL_W - SPINE_X
+    vs.ptr_x = ROOT_COL_X + ROOT_COL_W - PAD_INNER
     vs.ptr_y = preview.bottom() - 1.0
     vs.hover_row = app_hit_mode_row(st, vs.ptr_x, vs.ptr_y)
     provide { TextMeasure.Proportional } {
         render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true }, MOTION_NOW_S, MOTION_T0_NS)
         let snap = build_ui_snapshot(st, vs)
         assert snap.audit_warnings.len() == 0
-        assert snap.elements.any(|el: UiElement| -> bool {
-            el.ref_id == "row:0" && el.rect == preview && el.hovered && !el.selected && el.value == "pi"
-        })
+        let row0_ok = false
+        for el in snap.elements {
+            if el.ref_id == "row:0" {
+                assert el.rect == preview
+                assert el.hovered
+                assert el.selected
+                assert el.value == "pi"
+                row0_ok = true
+            }
+        }
+        assert row0_ok
         assert vs.buffers.quads.any(|q: ui.QuadInst| -> bool { vt_rect(q.rect) == preview })
-        assert ma_find_sel_pill(vs) is .Some(pill) && vt_rect(pill.rect).y == lv.row_y(0.0, 1)
     }
     app_handle_scroll(mut st, mut vs, -ROW_H, 2)
     assert vs.hover_row == Option<u64>.Some(1)
-    app_step_list(mut st, mut vs, lv, KEY_UP, KeyMods {}, 3)
-    assert st.selected == 0 && st.scroll_y == 0.0
+    st.scroll_y = 0.0
     app_step_list(mut st, mut vs, lv, KEY_PAGEDOWN, KeyMods {}, 4)
-    // The preview and three full Root rows fit above the footer feather.
-    assert lv.row_top(3) + lv.row_height(3) <= lv.h - SCROLL_CRISP_PAD
-    assert lv.row_top(4) + lv.row_height(4) > lv.h - SCROLL_CRISP_PAD
-    assert st.selected == 4 && st.scroll_y > 0.0
+    // Only the preview fits fully above the footer feather in the shorter Root viewport.
+    assert lv.row_top(0) + lv.row_height(0) <= lv.h - SCROLL_CRISP_PAD
+    assert lv.row_top(1) + lv.row_height(1) > lv.h - SCROLL_CRISP_PAD
+    assert st.selected == 1 && st.scroll_y > 0.0
     app_step_list(mut st, mut vs, lv, KEY_END, KeyMods {}, 5)
     assert st.selected == 20 && st.scroll_y == lv.max_scroll()
     assert lv.row_y(st.scroll_y, 20) + ROOT_ROW_H == LIST_BOTTOM - SCROLL_CRISP_PAD

@@ -427,6 +427,7 @@ priv fn ma_trace_scroll_down() -> MotionTrace {
 priv fn ma_trace_pin_reorder() -> MotionTrace {
     let st = ma_demo_state()
     st.mode = ViewMode.Root
+    for i: u64 in 0..st.rows.len() { st.rows[i].is_pinned = false }
     let pick: u64 = 2
     for i: u64 in 2..st.rows.len() {
         if !st.rows[i].is_pinned && st.rows[i].kind is DisplayRowKind.App {

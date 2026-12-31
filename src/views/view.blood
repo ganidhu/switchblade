@@ -220,7 +220,7 @@ priv fn root_row_middle_truncates(row: DisplayRow) -> bool {
 }
 
 /// Floor for a Root row title when a subtitle competes for width, matching the prior fixed cap.
-priv const ROOT_TITLE_MIN_LIMIT: f32 = 340.0
+priv const ROOT_TITLE_MIN_LIMIT: f32 = 200.0
 /// Minimum width a Root row subtitle needs before it is drawn at all.
 priv const ROOT_SUBTITLE_MIN_W: f32 = 40.0
 /// Maximum width reserved for a Root row subtitle ahead of a long title.

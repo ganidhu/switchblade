@@ -67,12 +67,14 @@ test "Root search shows distinct long quarterly report filenames in Documents wi
             let ry1 = lv.row_y(0.0, 1)
             let .Some(t0) = vrt_row_run_at_size(vs, ry0, TYPE_ROW) else { assert false; return () }
             let .Some(t1) = vrt_row_run_at_size(vs, ry1, TYPE_ROW) else { assert false; return () }
-            assert vrt_run_text(vs, t0) == jan && vrt_run_text(vs, t1) == feb
-            assert vt_rect(t0.rect).w > 500.0 && vt_rect(t1.rect).w > 500.0
+            assert vrt_run_text(vs, t0) != vrt_run_text(vs, t1)
+            assert vrt_run_text(vs, t0).starts_with("Quarterly sales report") && vrt_run_text(vs, t0).ends_with("January.pdf")
+            assert vrt_run_text(vs, t1).starts_with("Quarterly sales report") && vrt_run_text(vs, t1).ends_with("February.pdf")
+            assert vt_rect(t0.rect).w > 250.0 && vt_rect(t1.rect).w > 250.0
             for i: u64 in 0..2 {
                 let ry = lv.row_y(0.0, i)
                 let .Some(tr) = vrt_row_run_at_size(vs, ry, TYPE_ROW) else { assert false; return () }
-                let .Some(sr) = vrt_row_run_text(vs, ry, "Documents") else { assert false; return () }
+                let .Some(sr) = vrt_row_run_at_size(vs, ry, TYPE_BODY) else { assert false; return () }
                 let .Some(kr) = vrt_row_run_text(vs, ry, kind) else { assert false; return () }
                 assert vt_rect(tr.rect).right() <= vt_rect(sr.rect).x
                 assert vt_rect(sr.rect).right() <= vt_rect(kr.rect).x
@@ -94,11 +96,11 @@ test "Root search shows distinct long quarterly report filenames in Documents wi
                 joined = "$joined${vrt_run_text(vs, run)}"
             }
         }
-        assert joined == feb
+        assert joined.contains("…") && joined.starts_with("Quarterly") && joined.ends_with("February.pdf")
     }
 }
 
-test "Root long title with short subtitle exceeds 340 pt and clears kind, pin, alias, hotkey and cmd badge" {
+test "Root long title with short subtitle stays readable and clears kind, pin, alias, hotkey and cmd badge" {
     let huge = "Quarterly sales report for the North America region, final approved executive revision with appendix - January 2026.pdf"
     provide { TextMeasure.Proportional } {
         for sub in ["Documents", "src"] {
@@ -109,11 +111,11 @@ test "Root long title with short subtitle exceeds 340 pt and clears kind, pin, a
             let (vs, snap) = vrt_render(st, FrameOptions { mode: ViewMode.Root, headless: true, hide_row_types: false })
             assert ui_warnings_json(snap.audit_warnings) == "[]"
             let .Some(tr) = vrt_row_run_at_size(vs, ry, TYPE_ROW) else { assert false; return () }
-            let .Some(sr) = vrt_row_run_text(vs, ry, sub) else { assert false; return () }
+            let .Some(sr) = vrt_row_run_at_size(vs, ry, TYPE_BODY) else { assert false; return () }
             let .Some(kr) = vrt_row_run_text(vs, ry, "PDF") else { assert false; return () }
-            let right_edge = PANEL_W - SPINE_X
+            let right_edge = ROOT_COL_X + ROOT_COL_W - PAD_INNER
             let pin_x = right_edge - view_text_w("PDF", TYPE_UI, 0) - 15.0
-            assert vt_rect(tr.rect).w > 500.0
+            assert vt_rect(tr.rect).w > 250.0
             assert vt_rect(tr.rect).right() <= vt_rect(sr.rect).x
             assert vt_rect(sr.rect).right() <= pin_x
             assert pin_x + 11.0 <= vt_rect(kr.rect).x
@@ -128,8 +130,8 @@ test "Root long title with short subtitle exceeds 340 pt and clears kind, pin, a
         assert ui_warnings_json(snap_cmd.audit_warnings) == "[]"
         let .Some(tc) = vrt_row_run_at_size(vs_cmd, ry_cmd, TYPE_ROW) else { assert false; return () }
         let .Some(sc) = vrt_row_run_text(vs_cmd, ry_cmd, "Documents") else { assert false; return () }
-        let slot_l = PANEL_W - SPINE_X - mini_keycaps_w("⌘1")
-        assert vt_rect(tc.rect).w > 500.0 && vt_rect(sc.rect).right() <= slot_l
+        let slot_l = ROOT_COL_X + ROOT_COL_W - PAD_INNER - mini_keycaps_w("⌘1")
+        assert vt_rect(tc.rect).w > 250.0 && vt_rect(sc.rect).right() <= slot_l
 
         // Alias badge + hotkey + kind label + short subtitle all share the row without overlap.
         let st_al = test_launcher(ViewMode.Root, true)
@@ -149,9 +151,9 @@ test "Root long title with short subtitle exceeds 340 pt and clears kind, pin, a
         assert ui_warnings_json(snap_al.audit_warnings) == "[]"
         let .Some(ta) = vrt_row_run_at_size(vs_al, ry_al, TYPE_ROW) else { assert false; return () }
         let .Some(ba) = vrt_row_run_text(vs_al, ry_al, "cb") else { assert false; return () }
-        let .Some(sa) = vrt_row_run_text(vs_al, ry_al, "Documents") else { assert false; return () }
-        let hk_l = PANEL_W - SPINE_X - view_text_w("Command", TYPE_UI, 0) - 10.0 - mini_keycaps_w("⌘⇧V")
-        assert vt_rect(ta.rect).w > 340.0
+        let .Some(sa) = vrt_row_run_at_size(vs_al, ry_al, TYPE_BODY) else { assert false; return () }
+        let hk_l = ROOT_COL_X + ROOT_COL_W - PAD_INNER - view_text_w("Command", TYPE_UI, 0) - 10.0 - mini_keycaps_w("⌘⇧V")
+        assert vt_rect(ta.rect).w >= 190.0
         assert vt_rect(ta.rect).right() <= vt_rect(ba.rect).x
         assert vt_rect(ba.rect).right() <= vt_rect(sa.rect).x
         assert vt_rect(sa.rect).right() <= hk_l
@@ -169,7 +171,8 @@ test "Root long title without a visible subtitle uses full available width" {
         assert ui_warnings_json(snap.audit_warnings) == "[]"
         let .Some(tr) = vrt_row_run_at_size(vs, ry, TYPE_ROW) else { assert false; return () }
         let .Some(kr) = vrt_row_run_text(vs, ry, "PDF") else { assert false; return () }
-        let meta_l = PANEL_W - SPINE_X - view_text_w("PDF", TYPE_UI, 0) - 10.0
+        let right_edge = ROOT_COL_X + ROOT_COL_W - PAD_INNER
+        let meta_l = right_edge - view_text_w("PDF", TYPE_UI, 0) - 10.0
         let room = meta_l - ROOT_TEXT_X - ALIAS_GAP
         assert vt_rect(tr.rect).w >= room - 16.0 && vt_rect(tr.rect).right() <= vt_rect(kr.rect).x
 
@@ -177,8 +180,8 @@ test "Root long title without a visible subtitle uses full available width" {
         let (vs_h, snap_h) = vrt_render(st, FrameOptions { mode: ViewMode.Root, headless: true, hide_row_types: true })
         assert ui_warnings_json(snap_h.audit_warnings) == "[]"
         let .Some(th) = vrt_row_run_at_size(vs_h, ry, TYPE_ROW) else { assert false; return () }
-        let full_room = (PANEL_W - SPINE_X) - ROOT_TEXT_X - ALIAS_GAP
-        assert vt_rect(th.rect).w >= full_room - 16.0 && vt_rect(th.rect).right() <= PANEL_W - SPINE_X
+        let full_room = right_edge - ROOT_TEXT_X - ALIAS_GAP
+        assert vt_rect(th.rect).w >= full_room - 16.0 && vt_rect(th.rect).right() <= right_edge
 
         // Hidden App subtitle under `hide_row_types` and duplicate-alias subtitle do not reserve space.
         let app_row = DisplayRow { kind: DisplayRowKind.App, title: huge.clone(), subtitle: "/Applications/Utilities", kind_label: "Application", copy_text: "" }
@@ -201,14 +204,14 @@ test "Root long title with long subtitle keeps both readable and fitted without 
         let .Some(tr) = vrt_row_run_at_size(vs, ry, TYPE_ROW) else { assert false; return () }
         let .Some(sr) = vrt_row_run_at_size(vs, ry, TYPE_BODY) else { assert false; return () }
         let .Some(kr) = vrt_row_run_text(vs, ry, "PDF") else { assert false; return () }
-        assert vt_rect(tr.rect).w >= 340.0
+        assert vt_rect(tr.rect).w >= 240.0
         assert vt_rect(sr.rect).w > ROOT_SUBTITLE_MIN_W
         assert view_text_w(vrt_run_text(vs, sr), TYPE_BODY, 0) <= vt_rect(sr.rect).w
         assert vt_rect(tr.rect).right() <= vt_rect(sr.rect).x
         assert vt_rect(sr.rect).right() <= vt_rect(kr.rect).x
 
-        // Even with tight room, a long subtitle never shrinks `title_limit` below 340 pt.
-        let tight_meta_l = ROOT_TEXT_X + ALIAS_GAP + 400.0
+        // Even with tight room, a long subtitle never shrinks `title_limit` below 200 pt.
+        let tight_meta_l = ROOT_TEXT_X + ALIAS_GAP + 300.0
         assert root_row_title_limit(vrt_file(huge, long_sub, "PDF"), "", false, tight_meta_l) == ROOT_TITLE_MIN_LIMIT
         let narrow_meta_l = ROOT_TEXT_X + ALIAS_GAP + 200.0
         assert root_row_title_limit(vrt_file(huge, long_sub, "PDF"), "", false, narrow_meta_l) == 200.0
@@ -298,18 +301,28 @@ test "Root middle-truncates overflowing file, folder, screenshot and direct-path
         let .Some(r0) = vrt_row_run_at_size(vs, lv.row_y(0.0, 0), TYPE_ROW) else { assert false; return () }
         let .Some(r1) = vrt_row_run_at_size(vs, lv.row_y(0.0, 1), TYPE_ROW) else { assert false; return () }
         let .Some(r2) = vrt_row_run_at_size(vs, lv.row_y(0.0, 2), TYPE_ROW) else { assert false; return () }
-        let .Some(r3) = vrt_row_run_at_size(vs, lv.row_y(0.0, 3), TYPE_ROW) else { assert false; return () }
-        let .Some(r4) = vrt_row_run_at_size(vs, lv.row_y(0.0, 4), TYPE_ROW) else { assert false; return () }
         let t0 = vrt_run_text(vs, r0)
         let t1 = vrt_run_text(vs, r1)
         let t2 = vrt_run_text(vs, r2)
-        let t3 = vrt_run_text(vs, r3)
-        let t4 = vrt_run_text(vs, r4)
 
         assert t0 != t1 && t0.contains("…") && t1.contains("…")
         assert t0.starts_with("Quarterly sales report") && t0.ends_with("January 2026.pdf")
         assert t1.starts_with("Quarterly sales report") && t1.ends_with("February 2026.pdf")
         assert t2.starts_with("2026-Q4-") && t2.contains("…") && t2.ends_with("region-west")
+
+        let st_tail = test_launcher(ViewMode.Root, true)
+        st_tail.query = "quarterly"
+        st_tail.rows = [
+            DisplayRow { entry_id: EntryId { raw: SCREENSHOT_ENTRY_SENTINEL }, ..vrt_file(shot, "Desktop", "Screenshot") },
+            DisplayRow { kind: DisplayRowKind.Command, title: direct.clone(), subtitle: "Open file", kind_label: "File", copy_text: direct.clone(), uri_key: DIRECT_PATH_URI_KEY },
+        ]
+        let lv_tail = root_viewport(st_tail)
+        let (vs_tail, snap_tail) = vrt_render(st_tail, FrameOptions { mode: ViewMode.Root, headless: true, hide_row_types: false })
+        assert snap_tail.audit_warnings.len() == 0
+        let .Some(r3) = vrt_row_run_at_size(vs_tail, lv_tail.row_y(0.0, 0), TYPE_ROW) else { assert false; return () }
+        let .Some(r4) = vrt_row_run_at_size(vs_tail, lv_tail.row_y(0.0, 1), TYPE_ROW) else { assert false; return () }
+        let t3 = vrt_run_text(vs_tail, r3)
+        let t4 = vrt_run_text(vs_tail, r4)
         assert t3.starts_with("Screenshot 2026-12-29") && t3.contains("…") && t3.ends_with("slide-042.png")
         assert t4.starts_with("Open C:\\Users\\") && t4.contains("…") && t4.ends_with("final-report-v2.pdf")
 

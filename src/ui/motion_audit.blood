@@ -140,7 +140,8 @@ priv fn ma_find_sel_pill(vs: LauncherViewState) -> Option<ui.QuadInst> {
     for i: u64 in 0..vs.buffers.quads.len() {
         let q = vs.buffers.quads[i]
         let r = ma_rect4(q.rect)
-        if q.kind == QUAD_PILL && (r.x - ROW_PILL_X).abs() < 0.5 && ((r.h - ROW_H).abs() < 0.5 || (r.h - ROOT_ROW_H).abs() < 0.5) {
+        let root_pill = (r.x - ROOT_COL_X).abs() < 0.5 && (r.w - ROOT_COL_W).abs() < 0.5
+        if q.kind == QUAD_PILL && ((r.x - ROW_PILL_X).abs() < 0.5 || root_pill) && ((r.h - ROW_H).abs() < 0.5 || (r.h - ROOT_ROW_H).abs() < 0.5) {
             return .Some(q)
         }
     }

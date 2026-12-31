@@ -49,15 +49,15 @@ priv fn view_emit_calc_preview(mut vs: LauncherViewState, row: DisplayRow, y: f3
     let state = if selected { State.Selected } else { State.Rest }
     let mid = y + CALC_PREVIEW_H * 0.5
     let cy = if row.subtitle.len() > 0 { mid - INSET_OUTER } else { mid }
-    let half = ROW_PILL_W * 0.5
-    let left = ui.Rect.new(ROW_PILL_X, cy - ROW_H * 0.5, half, ROW_H).inset_xy(SPINE_X, 0.0)
+    let half = ROOT_COL_W * 0.5
+    let left = ui.Rect.new(ROOT_COL_X, cy - ROW_H * 0.5, half, ROW_H).inset_xy(SPINE_X, 0.0)
     let right = left.offset(half, 0.0)
     calc_preview_text(mut vs, left, clip, row.answer_from, WEIGHT_TABULAR, Ink.Text, state, ov)
-    let op = ui.Rect.new((PANEL_W - ROW_ICON_SIZE) * 0.5, cy - ROW_ICON_SIZE * 0.5, ROW_ICON_SIZE, ROW_ICON_SIZE)
+    let op = ui.Rect.new(ROOT_COL_X + (ROOT_COL_W - ROW_ICON_SIZE) * 0.5, cy - ROW_ICON_SIZE * 0.5, ROW_ICON_SIZE, ROW_ICON_SIZE)
     view_emit_icon(mut vs, op, clip, answer_op_symbol(row), ICON_SF_SYMBOL | ov, 1, TYPE_SEARCH, IconTint.Role { ink: Ink.Quiet, state })
     calc_preview_text(mut vs, right, clip, row.title, WEIGHT_TABULAR_MEDIUM, Ink.Title, state, ov)
     if row.subtitle.len() > 0 {
-        let note = ui.Rect.new(SPINE_X, left.bottom() + PAD_INNER, PANEL_W - SPINE_X * 2.0, 18.0)
+        let note = ui.Rect.new(ROOT_COL_X + SPINE_X, left.bottom() + PAD_INNER, ROOT_COL_W - SPINE_X * 2.0, 18.0)
         view_text(mut vs, note, clip, row.subtitle, size: TYPE_BODY, align: 1 | ov, ink: Ink.Quiet)
     }
 }

@@ -155,7 +155,7 @@ priv fn ui_emit_mode_elements(
             let row_n = std.num.min(lv.count, st.rows.len())
             for i: u64 in 0..row_n {
                 let r = st.rows[i]
-                let rect = ui_lv_row_rect(lv, st.scroll_y, i, ROW_PILL_W)
+                let rect = ui.Rect.new(ROOT_COL_X, lv.row_y(st.scroll_y, i), ROOT_COL_W, lv.row_height(i))
                 let redact_r = redact_clip && ui_root_row_redacts(r)
                 let mask = if r.kind is DisplayRowKind.Contact { REDACTED_CONTACT } else { REDACTED_CLIP }
                 let lbl = if redact_r { mask } else { r.title.clone() }

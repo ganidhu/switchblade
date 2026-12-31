@@ -11,8 +11,8 @@ priv const ROOT_TILE_GAP: f32 = 12.0
 priv const ROOT_TILE_SIDE: f32 = 224.0
 priv const ROOT_TILE_RADIUS: f32 = 14.0
 priv const ROOT_TILE_TOP: f32 = ROOT_PANEL_Y + ROOT_TILE_PAD
-priv const ROOT_LIST_HEADER_Y: f32 = 266.0
-priv const ROOT_LIST_TOP: f32 = 286.0
+priv const ROOT_LIST_HEADER_Y: f32 = 264.0
+priv const ROOT_LIST_TOP: f32 = 284.0
 
 @budget(max_heap_allocs: 0)
 priv fn root_panel_rect() -> ui.Rect {
