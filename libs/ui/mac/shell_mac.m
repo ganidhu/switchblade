@@ -650,7 +650,7 @@ static void apply_glass_to_root(MacShell *s, NSView *root) {
     NSRect full = root.bounds;
     if (!s->frost_view && want_frost) {
         UiFrostView *fv = [[UiFrostView alloc] initWithFrame:full];
-        fv.material = NSVisualEffectMaterialHUDWindow;
+        fv.material = NSVisualEffectMaterialUnderWindowBackground;
         fv.blendingMode = NSVisualEffectBlendingModeBehindWindow;
         fv.state = NSVisualEffectStateActive;
         fv.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;

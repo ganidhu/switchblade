@@ -34,7 +34,7 @@ static void apply_native_glass_knobs(SwitchbladeDesktop *d) {
 
     float frost = k->backdrop_frost;
     if (hc && frost < 0.78f) frost = 0.78f;
-    float tint = k->native_tint;
+    float tint = k->native_tint * 0.35f;
     if (hc && tint < 0.66f) tint = 0.66f;
     if (tint > 0.92f) tint = 0.92f;
 
