@@ -393,6 +393,8 @@ priv fn app_handle_mouse_down(mut st: LauncherState, mut vs: LauncherViewState, 
                     if hit_test_screenshot_tile(px, py, st.scroll_y, st.rows.len()) is .Some(row_i) {
                         app_activate_root_row(mut st, mut vs, host, row_i, (mods & MOD_CMD) != 0, now_ns)
                     }
+                } else if hit_test_root_action_tile(px, py) && !st.overlay.actions.open && st.selected < st.rows.len() {
+                    app_activate_root_row(mut st, mut vs, host, st.selected, false, now_ns)
                 } else if hit_test_list_row(root_viewport(st), px, py, st.scroll_y) is .Some(row_i) {
                     // A row that can be dragged waits for the release to act.
                     let cmd = (mods & MOD_CMD) != 0

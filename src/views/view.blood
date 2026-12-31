@@ -514,6 +514,9 @@ priv fn view_emit_root_body(
             view_emit_list_scrollbar(mut vs, lv, mode_scrollbar_x(opts.mode), scroll_y, vs.sb_alpha, full_clip)
         }
     }
+    if !root_uses_stock_card(rows, has_widgets) && !screenshots_is_grid(st) && cur_h >= ROOT_LIST_TOP + 24.0 {
+        view_emit_root_tiles(mut vs, st, rows, widgets, strip_sel, selected, glass, actions, full_clip)
+    }
     if cur_h >= 440.0 {
         let footer_alpha = clamp_unit((cur_h - 440.0) / 20.0)
         let prev_fade = vs.fade

@@ -412,7 +412,7 @@ test "Root finds app-backed commands by provider and aligns pinned shortcuts wit
             let vs = LauncherViewState.new()
             LauncherViewState.settle_motion(mut vs)
             render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true, cmd_held: held, hide_row_types: false }, 1764590400, 1_000_000_000)
-            assert vt_find_run(vs, "CleanShot X") is .None
+            assert vt_find_run(vs, "CleanShot X") is .Some(tile_sub) && vt_rect(tile_sub.rect).y == ROOT_TILE_TOP + 27.0
             let right = PANEL_W - SPINE_X - (if held { mini_keycaps_w("⌘1") + 10.0 } else { 0.0 })
             assert vt_find_run(vs, "4") is .Some(cap) && vt_rect(cap.rect).right() == right
             let snap = build_ui_snapshot(st, vs)

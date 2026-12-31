@@ -298,10 +298,10 @@ priv fn config_set_on_overrides_with_sys(mut ov: OverrideStore, idx: u64, val: s
         ConfigKey.Accent => {
             let s = cfg_parse_enum_str(key, id, val, platform, false)?
             ov.accent = match s {
-                "sapphire" => AccentPreset.Sapphire
                 "monochrome" => AccentPreset.Monochrome
+                "copper" => AccentPreset.Copper
                 "teal" => AccentPreset.Teal
-                _ => AccentPreset.Copper
+                _ => AccentPreset.Sapphire
             }
         }
         ConfigKey.UiScale => ov.ui_scale = cfg_parse_enum_str(key, id, val, platform, false)?
@@ -435,7 +435,7 @@ priv fn config_reset_on_overrides(mut ov: OverrideStore, id: ConfigKey, platform
         ConfigKey.ScreenSharePrivate => ov.screen_share_private = false
         ConfigKey.AutoUpdates => { ov.auto_updates = true; ov.auto_updates_set = false }
         ConfigKey.Appearance => ov.appearance = AppearanceMode.System
-        ConfigKey.Accent => ov.accent = AccentPreset.Copper
+        ConfigKey.Accent => ov.accent = AccentPreset.Sapphire
         ConfigKey.UiScale => ov.ui_scale = "default"
         ConfigKey.DefaultPanel => { ov.labs_focused_search = false; ov.labs_focused_search_set = false }
         ConfigKey.AppIcon => ov.app_icon = DEFAULT_APP_ICON

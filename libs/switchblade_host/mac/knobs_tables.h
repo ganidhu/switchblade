@@ -59,11 +59,11 @@ typedef struct {
 } GlassThemeSpec;
 
 static const GlassThemeSpec kGlassThemes[KNOB_THEME_COUNT] = {
-    { "Mist", 10, 0x4A4847u, 0xF6EADCu, 0xDFDBD4u, 0x2A221Cu },
-    { "Dusk", 1, 0x1D1917u, 0xFAEEE0u, 0xECE4DCu, 0x2A221Cu },
-    { "Obsidian", 2, 0x151210u, 0xFCF2E6u, 0xF1E9E1u, 0x241C16u },
-    { "Carbon", 3, 0x100D0Cu, 0xF8ECE0u, 0xF5EDE6u, 0x2C241Eu },
-    { "Solid", 11, 0x0C0908u, 0xF8EADCu, 0xFAF2EAu, 0x302822u },
+    { "Mist", 10, 0x4A4A4Au, 0xF2F2F2u, 0xDBDBDBu, 0x202020u },
+    { "Dusk", 1, 0x191919u, 0xF2F2F2u, 0xE5E5E5u, 0x202020u },
+    { "Obsidian", 2, 0x131313u, 0xF8F8F8u, 0xEBEBEBu, 0x1C1C1Cu },
+    { "Carbon", 3, 0x0E0E0Eu, 0xECECECu, 0xEFEFEFu, 0x242424u },
+    { "Solid", 11, 0x0A0A0Au, 0xECECECu, 0xF4F4F4u, 0x282828u },
 };
 
 // Curated tint swatches: pure neutral plus subtle chromatic dark glass bases.

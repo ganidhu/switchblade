@@ -169,7 +169,7 @@ test "Follow from a Root quote selects the ticker and inspection agrees with str
             assert st.overlay.actions.filtered[0].kind is RowActionKind.FollowPrice
             app_handle_key(mut st, mut vs, host, KEY_RETURN, 0, 2)
             assert st.live.widgets_cfg.price_symbol == "NVDA" && st.query == "" && price_visible(st)
-            let rect = root_widget_card_rect(0, 1, false, LIST_TOP)
+            let rect = root_widget_card_rect(0, 1, false, ROOT_LIST_TOP)
             vs.hover_widget = app_hit_root_widget(st, rect.x + PAD_INNER, rect.y + PAD_INNER)
             provide { TextMeasure.Proportional } {
                 LauncherViewState.settle_motion(mut vs)

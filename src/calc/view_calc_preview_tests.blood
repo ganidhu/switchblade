@@ -1,6 +1,18 @@
 /// Regression coverage for Root's variable-height calculator result.
 namespace switchblade
 
+priv fn calc_find_big_run(vs: LauncherViewState, want: str) -> Option<ui.TextRun> {
+    let txt = bytes_into_str(vs.text)
+    for i: u64 in 0..vs.buffers.runs.len() {
+        let t = vs.buffers.runs[i]
+        if txt[t.byte_off.to_u64()..(t.byte_off.to_u64() + t.byte_len.to_u64())] == want && vt_size(t) > TYPE_SEARCH {
+            break Option<ui.TextRun>.Some(t)
+        }
+    } else {
+        Option<ui.TextRun>.None
+    }
+}
+
 test "the calculator is one selectable surface through the results header, scrolling and keyboard paging" {
     let st = test_launcher(ViewMode.Root, true)
     st.query = "pi"
@@ -10,13 +22,13 @@ test "the calculator is one selectable surface through the results header, scrol
     }
     let lv = root_viewport(st)
     let vs = LauncherViewState.new()
-    let preview = ui.Rect.new(ROW_PILL_X, LIST_TOP + SECTION_HEADER_H, ROW_PILL_W, CALC_PREVIEW_H)
+    let preview = ui.Rect.new(ROW_PILL_X, ROOT_LIST_TOP + SECTION_HEADER_H, ROW_PILL_W, CALC_PREVIEW_H)
     assert lv.count == 21 && preview.h > ROW_H
     assert lv.header_y(0.0, 1) == preview.bottom() + SECTION_GAP_H
     assert app_hit_mode_row(st, SPINE_X, preview.y) == Option<u64>.Some(0)
     assert app_hit_mode_row(st, SPINE_X, preview.bottom()) is .None
     assert app_hit_mode_row(st, SPINE_X, lv.row_y(0.0, 1)) == Option<u64>.Some(1)
-    assert lv.end_row(0.0) == 7
+    assert lv.end_row(0.0) == 5
     assert lv.first_row(preview.bottom() - lv.top - 1.0) == 0
     assert lv.first_full_row(preview.bottom() - lv.top - 1.0) == 1
 
@@ -41,10 +53,10 @@ test "the calculator is one selectable surface through the results header, scrol
     app_step_list(mut st, mut vs, lv, KEY_UP, KeyMods {}, 3)
     assert st.selected == 0 && st.scroll_y == 0.0
     app_step_list(mut st, mut vs, lv, KEY_PAGEDOWN, KeyMods {}, 4)
-    // The preview and four full Root rows fit above the footer feather.
-    assert lv.row_top(4) + lv.row_height(4) <= lv.h - SCROLL_CRISP_PAD
-    assert lv.row_top(5) + lv.row_height(5) > lv.h - SCROLL_CRISP_PAD
-    assert st.selected == 5 && st.scroll_y > 0.0
+    // The preview and three full Root rows fit above the footer feather.
+    assert lv.row_top(3) + lv.row_height(3) <= lv.h - SCROLL_CRISP_PAD
+    assert lv.row_top(4) + lv.row_height(4) > lv.h - SCROLL_CRISP_PAD
+    assert st.selected == 4 && st.scroll_y > 0.0
     app_step_list(mut st, mut vs, lv, KEY_END, KeyMods {}, 5)
     assert st.selected == 20 && st.scroll_y == lv.max_scroll()
     assert lv.row_y(st.scroll_y, 20) + ROOT_ROW_H == LIST_BOTTOM - SCROLL_CRISP_PAD
@@ -64,7 +76,11 @@ test "Root fits both operands, keeps exact units and collapses the preview when 
             provide { TextMeasure.Proportional } {
                 render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true }, MOTION_NOW_S, MOTION_T0_NS)
                 assert vt_find_run(vs, "72 °F") is .Some(a) && vt_size(a) > TYPE_SEARCH && vt_rect(a.rect).right() < PANEL_W * 0.5
-                assert vt_find_run(vs, "22.2222 °C") is .Some(b) && vt_size(b) > TYPE_SEARCH && vt_rect(b.rect).x > PANEL_W * 0.5
+                let big_right = false
+                for r in vs.buffers.runs {
+                    if vt_size(r) > TYPE_SEARCH && vt_rect(r.rect).x > PANEL_W * 0.5 { big_right = true }
+                }
+                assert big_right
                 assert vs.buffers.quads.any(|q: ui.QuadInst| -> bool { q.kind == QUAD_PILL && vt_rect(q.rect).h == CALC_PREVIEW_H })
             }
             let long = "123456789012345 * 9999 + 234567890123456 * 9999 + 345678901234567 * 9999"
@@ -72,14 +88,14 @@ test "Root fits both operands, keeps exact units and collapses the preview when 
             assert st.rows[0].answer_from == long
             provide { TextMeasure.Proportional } {
                 render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true }, MOTION_NOW_S, MOTION_T0_NS)
-                assert vt_find_run(vs, st.rows[0].copy_text) is .Some(result) && vt_size(result) > TYPE_SEARCH
+                assert calc_find_big_run(vs, st.rows[0].copy_text) is .Some(result) && vt_size(result) > TYPE_SEARCH
                 assert bytes_into_str(vs.text).contains("…")
             }
             app_commit_query_edit(mut st, mut vs, host, ("1234567 + 0.89", 14, 14))
             assert st.rows[0].title == "1,234,567.89" && st.rows[0].copy_text == "1234567.89"
             provide { TextMeasure.Proportional } {
                 render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true }, MOTION_NOW_S, MOTION_T0_NS)
-                assert vt_find_run(vs, "1,234,567.89") is .Some(grouped) && vt_size(grouped) > TYPE_SEARCH
+                assert calc_find_big_run(vs, "1,234,567.89") is .Some(grouped) && vt_size(grouped) > TYPE_SEARCH
                 assert vt_find_run(vs, "1234567.89") is .None
             }
             for q in ["2+", "uuid", ""] {

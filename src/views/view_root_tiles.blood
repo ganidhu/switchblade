@@ -1,0 +1,123 @@
+/// Root's two-tile header: the selected item's identity on the left, its primary action on the right.
+namespace switchblade
+
+priv const ROOT_TILE_TOP: f32 = LIST_TOP + 2.0
+priv const ROOT_TILE_H: f32 = 52.0
+priv const ROOT_TILE_GAP: f32 = 8.0
+priv const ROOT_LIST_TOP: f32 = ROOT_TILE_TOP + ROOT_TILE_H + 8.0
+
+@budget(max_heap_allocs: 0)
+priv fn root_tile_w() -> f32 {
+    (PANEL_W - ROW_PILL_X * 2.0 - ROOT_TILE_GAP) * 0.5
+}
+
+@budget(max_heap_allocs: 0)
+priv fn root_identity_tile_rect() -> ui.Rect {
+    ui.Rect { x: ROW_PILL_X, y: ROOT_TILE_TOP, w: root_tile_w(), h: ROOT_TILE_H }
+}
+
+@budget(max_heap_allocs: 0)
+priv fn root_action_tile_rect() -> ui.Rect {
+    ui.Rect { x: ROW_PILL_X + root_tile_w() + ROOT_TILE_GAP, y: ROOT_TILE_TOP, w: root_tile_w(), h: ROOT_TILE_H }
+}
+
+@budget(max_heap_allocs: 0)
+priv fn hit_test_root_action_tile(px: f32, py: f32) -> bool {
+    hit_test_rect(root_action_tile_rect(), 0.0, px, py)
+}
+
+priv fn root_primary_action_symbol(row: DisplayRow) -> str {
+    match row.kind {
+        DisplayRowKind.Calc | DisplayRowKind.Convert | DisplayRowKind.Color | DisplayRowKind.DateTime | DisplayRowKind.Stock => "doc.on.doc"
+        DisplayRowKind.Dictionary => "book"
+        DisplayRowKind.Timer => if row.answer_from == "Alarm" || row.answer_from == "Reminder" { "bell" } else { "timer" }
+        DisplayRowKind.Emoji | DisplayRowKind.Clipboard | DisplayRowKind.Snippet => "doc.on.clipboard"
+        DisplayRowKind.Transform => if row_transform_pastes(row) { "doc.on.clipboard" } else { "doc.on.doc" }
+        DisplayRowKind.Command | DisplayRowKind.Script | DisplayRowKind.Extension | DisplayRowKind.PluginInline => "play.fill"
+        DisplayRowKind.OpenCodeSession => "arrow.up.forward.app"
+        DisplayRowKind.CalendarCreate => "calendar"
+        _ => "arrow.up.forward.app"
+    }
+}
+
+priv fn root_tile_identity_text(rows: Vec<DisplayRow>, widgets: Vec<ActiveWidget>, strip_sel: Option<u64>, selected: u64) -> (str, str) {
+    if strip_sel is .Some(si) && si < widgets.len() {
+        let aw = widgets[si]
+        let sub = if aw.detail.len() > 0 { aw.detail.clone() } else { "Widget" }
+        return (aw.title.clone(), sub)
+    }
+    if selected < rows.len() {
+        let row = rows[selected]
+        return (row.title.clone(), row.kind_label.clone())
+    }
+    ("Switchblade", "Ready")
+}
+
+priv fn root_tile_action_text(rows: Vec<DisplayRow>, widgets: Vec<ActiveWidget>, strip_sel: Option<u64>, selected: u64, actions: ActionsMenuState) -> (str, str) {
+    if actions.open && actions.selected < actions.filtered.len() {
+        let act = actions.filtered[actions.selected]
+        return (act.title.clone(), act.symbol.clone())
+    }
+    if strip_sel is .Some(si) && si < widgets.len() {
+        return (widget_strip_primary_label(widgets[si]), "arrow.up.forward.app")
+    }
+    if selected < rows.len() {
+        let row = rows[selected]
+        return (row_primary_label(row), root_primary_action_symbol(row))
+    }
+    ("Search", "magnifyingglass")
+}
+
+priv fn view_emit_root_tiles(
+    mut vs: LauncherViewState,
+    st: LauncherState,
+    rows: Vec<DisplayRow>,
+    widgets: Vec<ActiveWidget>,
+    strip_sel: Option<u64>,
+    selected: u64,
+    glass: GlassConfig,
+    actions: ActionsMenuState,
+    full_clip: ui.Rect,
+) needs { TextMeasure } {
+    let left = root_identity_tile_rect()
+    let right = root_action_tile_rect()
+    view_glass_quad(
+        mut vs, left, full_clip, 2, LAYER_BASE, RADIUS_PILL, RULE_W, 4.0, 0.010, 0.0,
+        view_faded(vs, view_glass_themed(vs.th, GlassTone.CardActive)),
+        view_faded(vs, view_glass_themed(vs.th, GlassTone.ChipRim)),
+        sheen: 0.55, corner: 0.16, gradient: 0.010,
+    )
+    let (fill, rim, glow_s, wash_s) = selection_pill_colors(vs.th, glass)
+    view_glass_quad(
+        mut vs, right, full_clip, 3, LAYER_BASE, RADIUS_PILL, RULE_W, 5.0, glow_s, 0.0,
+        view_faded(vs, fill), view_faded(vs, rim),
+        sheen: 0.80, corner: 0.25, gradient: wash_s,
+    )
+    let (title, sub) = root_tile_identity_text(rows, widgets, strip_sel, selected)
+    let icon_slot = ui.Rect { x: left.x + 10.0, y: left.y + (left.h - 30.0) * 0.5, w: 30.0, h: 30.0 }
+    let has_row = !(strip_sel is .Some(si) && si < widgets.len()) && selected < rows.len()
+    if has_row {
+        view_emit_row_icon(mut vs, rows[selected], st, icon_slot, true, full_clip, LAYER_BASE)
+    } else if strip_sel is .Some(si) && si < widgets.len() {
+        let sym = widgets[si].symbol
+        view_emit_icon(mut vs, icon_slot.inset(5.0), full_clip, sym, ICON_SF_SYMBOL, 1, 16.0, IconTint.Role { ink: Ink.Accent, state: State.Rest })
+    } else {
+        view_emit_icon(mut vs, icon_slot.inset(5.0), full_clip, "switchblade.mark", ICON_SF_SYMBOL, 1, 16.0, IconTint.Role { ink: Ink.Quiet, state: State.Rest })
+    }
+    let text_x = left.x + 48.0
+    let text_w = left.right() - 12.0 - text_x
+    view_text(mut vs, ui.Rect { x: text_x, y: left.y + 8.0, w: text_w, h: 20.0 }, full_clip, view_fit_text(title, text_w, TYPE_LABEL, 1), size: TYPE_LABEL, weight: 1, ink: Ink.Title, state: State.Selected)
+    if sub.len() > 0 {
+        view_text(mut vs, ui.Rect { x: text_x, y: left.y + 27.0, w: text_w, h: 16.0 }, full_clip, view_fit_text(sub, text_w, TYPE_CHIP, 0), size: TYPE_CHIP, ink: Ink.Faint)
+    }
+    let (action, sym) = root_tile_action_text(rows, widgets, strip_sel, selected, actions)
+    let act_icon = ui.Rect { x: right.x + 14.0, y: right.y + (right.h - 18.0) * 0.5, w: 18.0, h: 18.0 }
+    view_emit_icon(mut vs, act_icon, full_clip, sym, ICON_SF_SYMBOL, 1, 15.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
+    let cap_x = right.right() - 12.0 - 20.0
+    view_emit_keycap(mut vs, cap_x, right.y + (right.h - 20.0) * 0.5, 20.0, "↵", full_clip, LAYER_BASE)
+    let action_x = act_icon.right() + 10.0
+    let action_w = cap_x - 8.0 - action_x
+    if action_w > 8.0 {
+        view_text(mut vs, ui.Rect { x: action_x, y: right.y + 16.0, w: action_w, h: 20.0 }, full_clip, view_fit_text(action, action_w, TYPE_LABEL, 1), size: TYPE_LABEL, weight: 1, ink: Ink.Title, state: State.Selected)
+    }
+}

@@ -693,7 +693,7 @@ priv fn root_widgets_wide_first(widgets: Vec<ActiveWidget>) -> bool {
 
 @budget(max_heap_allocs: 0)
 priv fn root_widget_y(scroll_y: f32) -> f32 {
-    LIST_TOP - snap_scroll_y(scroll_y)
+    ROOT_LIST_TOP - snap_scroll_y(scroll_y)
 }
 
 /// Screen rect of widget `index` out of `count` (1..3) in the horizontal Root widget strip.
@@ -727,7 +727,7 @@ priv fn root_widget_join_rect(card: ui.Rect) -> ui.Rect {
 
 priv fn hit_test_root_widget(px: f32, py: f32, count: u64, wide_first: bool, scroll_y: f32) -> Option<u64> {
     let y = root_widget_y(scroll_y)
-    if count == 0 || py < LIST_TOP || py >= y + ROOT_BANNER_H {
+    if count == 0 || py < ROOT_LIST_TOP || py >= y + ROOT_BANNER_H {
         Option<u64>.None
     } else {
         let hit = Option<u64>.None

@@ -316,7 +316,7 @@ priv fn ui_emit_chrome(
     let in_dev_inspect = (st.mode is ViewMode.Root) && st.overlay.dev_inspect.open
     if !weather_scene_enabled(st) && vs.sb_alpha > 0.01 && max_scroll > 0.0 {
         let sb_x = if in_dev_inspect { CLIP_SPLIT_X - SCROLLBAR_X_INSET } else { app_scrollbar_x(st) }
-        let sb_top = if in_dev_inspect { DEV_INSPECT_TOP + 4.0 } else if settings_has_page(st) && settings_page_list(st.panel.settings.page) is .Some((lv, _)) { lv.top + 4.0 } else if st.mode is ViewMode.Settings { SETTINGS_LIST_TOP + 4.0 } else if emoji_draft_active(st) { EMOJI_DRAFT_LIST_TOP + 4.0 } else { LIST_TOP + 4.0 }
+        let sb_top = if in_dev_inspect { DEV_INSPECT_TOP + 4.0 } else if settings_has_page(st) && settings_page_list(st.panel.settings.page) is .Some((lv, _)) { lv.top + 4.0 } else if st.mode is ViewMode.Settings { SETTINGS_LIST_TOP + 4.0 } else if emoji_draft_active(st) { EMOJI_DRAFT_LIST_TOP + 4.0 } else if st.mode is ViewMode.Root { root_viewport(st).top + 4.0 } else { LIST_TOP + 4.0 }
         els.push(UiElement { ref_id: "chrome:scrollbar", role: UiRole.Scrollbar, label: "Scrollbar", rect: ui.Rect.new(sb_x, sb_top, SCROLLBAR_W, LIST_BOTTOM - sb_top - 4.0) })
     }
 }

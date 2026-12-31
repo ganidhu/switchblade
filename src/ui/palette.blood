@@ -6,7 +6,7 @@ namespace switchblade
 @derive(Copy)
 pub struct Palette {
     pub mode: Theme
-    pub accent: AccentPreset = AccentPreset.Copper
+    pub accent: AccentPreset = AccentPreset.Sapphire
     pub graphite: bool = false
     pub custom: CustomTheme = CustomTheme {}
 }

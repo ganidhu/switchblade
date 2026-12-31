@@ -22,7 +22,7 @@ priv fn root_list_viewport(count: u64) -> ListViewport {
 @budget(max_heap_allocs: 0)
 priv fn root_list_viewport_ex(count: u64, has_banner: bool) -> ListViewport {
     let leading_h = if !has_banner { 0.0 } else if count == 0 { ROOT_BANNER_H } else { ROOT_BANNER_OFFSET }
-    ListViewport { top: LIST_TOP, h: LIST_BOTTOM - LIST_TOP, row_h: ROOT_ROW_H, count, leading_h }
+    ListViewport { top: ROOT_LIST_TOP, h: LIST_BOTTOM - ROOT_LIST_TOP, row_h: ROOT_ROW_H, count, leading_h }
 }
 
 /// Empty Root: no query, the Root scope and no quicklink taking input. Outside compact mode the

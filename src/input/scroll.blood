@@ -219,7 +219,7 @@ pub fn ListViewport.clamp(v: ListViewport, y: f32) -> f32 {
 /// inset list headers. Uniform across section boundaries so holding Up never bounces.
 @budget(max_heap_allocs: 0)
 priv fn ListViewport.reveal_top_pad(v: ListViewport) -> f32 {
-    if v.top == LIST_TOP { SCROLL_TOP_PAD } else { SCROLL_FRINGE }
+    if v.top == LIST_TOP || v.top == ROOT_LIST_TOP { SCROLL_TOP_PAD } else { SCROLL_FRINGE }
 }
 
 /// The scroll that keeps row `idx` crisp: above the bottom fade, and `reveal_top_pad()` below

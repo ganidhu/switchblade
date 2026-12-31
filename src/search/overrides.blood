@@ -120,7 +120,7 @@ pub struct OverrideStore {
     /// Meeting reminders: opt-in on Windows, on by default on macOS; an explicit setting wins.
     pub meeting_notifications: bool = false
     pub meeting_notifications_set: bool = false
-    pub accent: AccentPreset = AccentPreset.Copper
+    pub accent: AccentPreset = AccentPreset.Sapphire
     /// Follow the system's Dark or Light Mode, or hold one (`AP` row; System writes none).
     pub appearance: AppearanceMode = AppearanceMode.System
     pub app_icon: str = DEFAULT_APP_ICON

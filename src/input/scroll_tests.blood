@@ -412,7 +412,7 @@ test "app_handle_scroll updates vs.hover_row immediately when the pointer is ins
     assert vs.hover_row == app_hit_mode_row(st, vs.ptr_x, vs.ptr_y)
 
     st.live.root_widgets.push(ActiveWidget { kind: WidgetKind.Weather, symbol: "sun.max.fill", title: "72°F", detail: "Clear" })
-    vs.ptr_y = LIST_TOP + 10.0
+    vs.ptr_y = ROOT_LIST_TOP + 10.0
     app_handle_scroll(mut st, mut vs, -12.0, 1500)
     assert vs.hover_widget is .None && vs.hover_row == Option<u64>.Some(0)
     app_handle_scroll(mut st, mut vs, 72.0, 1600)
