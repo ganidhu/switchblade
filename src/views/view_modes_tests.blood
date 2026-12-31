@@ -317,7 +317,7 @@ test "Root search placeholder, rich empty state, Quicklinks search and 30 pt for
             provide { TextMeasure.Fixed } {
                 render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true }, 1700000000, 1000)
             }
-            assert vt_find_run(vs, ROOT_SEARCH_PLACEHOLDER) is .Some
+            assert vt_find_run(vs, ROOT_SEARCH_PLACEHOLDER) is .None
             assert vt_find_run(vs, "Search...") is .None
 
             st.query = "nonexistentxyz"

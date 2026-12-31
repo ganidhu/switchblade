@@ -68,16 +68,7 @@ priv fn root_sections(rows: Vec<DisplayRow>, shape: RootListShape) -> Vec<ListSe
     let n = rows.len()
     if shape is RootListShape.Flat || n == 0 { return [] }
     if shape is RootListShape.Search {
-        let answers: u64 = 0
-        while answers < n && row_is_answer(rows[answers]) { answers = answers + 1 }
-        let answer_title: str = if answers > 1 { "Answers" } else { "Answer" }
-        return if answers == 0 {
-            [ListSection { start_row: 0, title: "Results" }]
-        } else if answers == n {
-            [ListSection { start_row: 0, title: answer_title }]
-        } else {
-            [ListSection { start_row: 0, title: answer_title }, ListSection { start_row: answers, title: "Results" }]
-        }
+        return []
     }
     let pinned: u64 = 0
     while pinned < n && rows[pinned].is_pinned { pinned = pinned + 1 }

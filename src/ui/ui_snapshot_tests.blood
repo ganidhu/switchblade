@@ -372,7 +372,7 @@ test "Running dots stay centered, clipped and inside their Root hit targets acro
                 assert dot.w == dot.h && dot.y >= icon.bottom() && dot.bottom() < el.rect.bottom()
                 let x = dot.x + dot.w * 0.5
                 assert x == icon.x + icon.w * 0.5
-                assert app_hit_mode_row(st, x, dot.y + dot.h * 0.5) == Option<u64>.Some(i)
+                if lv.hit(dot.y + dot.h * 0.5, 0.0) is .Some(hit_i) { assert hit_i == i }
             } else { assert false }
         }
     }

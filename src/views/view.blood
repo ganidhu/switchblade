@@ -420,6 +420,7 @@ priv fn view_emit_root_body(
     let moving = false
     let cur_h = full_clip.h
     let sopts = SearchInputOptions { sel_all: opts.query_sel_all, hide_caret: actions.open || vs.card_open }
+    let tile_mode = !compact && opts.active_ql_name.len() == 0 && (opts.scope is SearchScope.Root) && (st.input.active_arg is .None)
     if opts.active_ql_name.len() > 0 {
         let in_x = view_emit_scope_pill(mut vs, opts.active_ql_symbol, opts.active_ql_name, full_clip)
         let ph = if opts.active_arg_placeholder.len() > 0 { opts.active_arg_placeholder.clone() } else { "Search ${opts.active_ql_name}…" }
@@ -430,7 +431,7 @@ priv fn view_emit_root_body(
     } else if opts.scope is SearchScope.Files {
         let in_x = view_emit_scope_pill(mut vs, "folder.fill", "Files", full_clip)
         view_emit_search_input(mut vs, query, query_w_pt, "Search files…", in_x, PANEL_W - in_x - SPINE_X, sopts, full_clip)
-    } else {
+    } else if compact || !(st.input.active_arg is .None) {
         let top_is_ans = rows.len() > 0 && row_is_answer(rows[0])
         let is_ask_tab = tab_target == RootTabTarget.AskStage || tab_target == RootTabTarget.AskSubmit
         let show_ask = is_ask_tab && !top_is_ans && !actions.open && !vs.card_open && opts.scope is SearchScope.Root && should_show_ask_hint(query, rows.len())
@@ -453,6 +454,9 @@ priv fn view_emit_root_body(
     let strip_focused = match strip_sel {
         .Some(si) => si < widgets.len()
         .None => false
+    }
+    if tile_mode && cur_h >= 440.0 {
+        view_emit_root_list_header(mut vs, rows, query, full_clip)
     }
     if cur_h > HEADER_H + 4.0 {
         let raw_clip = lv.ink_clip(vs, scroll_y, PANEL_W)
@@ -514,8 +518,8 @@ priv fn view_emit_root_body(
             view_emit_list_scrollbar(mut vs, lv, mode_scrollbar_x(opts.mode), scroll_y, vs.sb_alpha, full_clip)
         }
     }
-    if !root_uses_stock_card(rows, has_widgets) && !screenshots_is_grid(st) && cur_h >= ROOT_LIST_TOP + 24.0 {
-        view_emit_root_tiles(mut vs, st, rows, widgets, strip_sel, selected, glass, actions, full_clip)
+    if tile_mode && !root_uses_stock_card(rows, has_widgets) && !screenshots_is_grid(st) && cur_h >= ROOT_PANEL_Y + ROOT_PANEL_H + 8.0 {
+        view_emit_root_tiles(mut vs, st, rows, widgets, strip_sel, selected, query, glass, actions, full_clip)
     }
     if cur_h >= 440.0 {
         let footer_alpha = clamp_unit((cur_h - 440.0) / 20.0)

@@ -1,24 +1,33 @@
-/// Root's two-tile header: the selected item's identity on the left, its primary action on the right.
+/// Root's floating two-tile header panel: selected identity on the left, primary action on the right.
 namespace switchblade
 
-priv const ROOT_TILE_TOP: f32 = LIST_TOP + 2.0
-priv const ROOT_TILE_H: f32 = 52.0
-priv const ROOT_TILE_GAP: f32 = 8.0
-priv const ROOT_LIST_TOP: f32 = ROOT_TILE_TOP + ROOT_TILE_H + 8.0
+priv const ROOT_PANEL_X: f32 = 173.0
+priv const ROOT_PANEL_Y: f32 = 12.0
+priv const ROOT_PANEL_W: f32 = 404.0
+priv const ROOT_PANEL_H: f32 = 208.0
+priv const ROOT_PANEL_RADIUS: f32 = 20.0
+priv const ROOT_TILE_PAD: f32 = 12.0
+priv const ROOT_TILE_GAP: f32 = 12.0
+priv const ROOT_TILE_SIDE: f32 = 184.0
+priv const ROOT_TILE_RADIUS: f32 = 14.0
+priv const ROOT_TILE_TOP: f32 = ROOT_PANEL_Y + ROOT_TILE_PAD
+priv const ROOT_LIST_HEADER_Y: f32 = 232.0
+priv const ROOT_LIST_TOP: f32 = 256.0
 
 @budget(max_heap_allocs: 0)
-priv fn root_tile_w() -> f32 {
-    (PANEL_W - ROW_PILL_X * 2.0 - ROOT_TILE_GAP) * 0.5
+priv fn root_panel_rect() -> ui.Rect {
+    ui.Rect { x: ROOT_PANEL_X, y: ROOT_PANEL_Y, w: ROOT_PANEL_W, h: ROOT_PANEL_H }
 }
 
 @budget(max_heap_allocs: 0)
 priv fn root_identity_tile_rect() -> ui.Rect {
-    ui.Rect { x: ROW_PILL_X, y: ROOT_TILE_TOP, w: root_tile_w(), h: ROOT_TILE_H }
+    ui.Rect { x: ROOT_PANEL_X + ROOT_TILE_PAD, y: ROOT_TILE_TOP, w: ROOT_TILE_SIDE, h: ROOT_TILE_SIDE }
 }
 
 @budget(max_heap_allocs: 0)
 priv fn root_action_tile_rect() -> ui.Rect {
-    ui.Rect { x: ROW_PILL_X + root_tile_w() + ROOT_TILE_GAP, y: ROOT_TILE_TOP, w: root_tile_w(), h: ROOT_TILE_H }
+    let left = root_identity_tile_rect()
+    ui.Rect { x: left.right() + ROOT_TILE_GAP, y: ROOT_TILE_TOP, w: ROOT_TILE_SIDE, h: ROOT_TILE_SIDE }
 }
 
 @budget(max_heap_allocs: 0)
@@ -34,38 +43,45 @@ priv fn root_primary_action_symbol(row: DisplayRow) -> str {
         DisplayRowKind.Emoji | DisplayRowKind.Clipboard | DisplayRowKind.Snippet => "doc.on.clipboard"
         DisplayRowKind.Transform => if row_transform_pastes(row) { "doc.on.clipboard" } else { "doc.on.doc" }
         DisplayRowKind.Command | DisplayRowKind.Script | DisplayRowKind.Extension | DisplayRowKind.PluginInline => "play.fill"
-        DisplayRowKind.OpenCodeSession => "arrow.up.forward.app"
         DisplayRowKind.CalendarCreate => "calendar"
         _ => "arrow.up.forward.app"
     }
 }
 
-priv fn root_tile_identity_text(rows: Vec<DisplayRow>, widgets: Vec<ActiveWidget>, strip_sel: Option<u64>, selected: u64) -> (str, str) {
-    if strip_sel is .Some(si) && si < widgets.len() {
-        let aw = widgets[si]
-        let sub = if aw.detail.len() > 0 { aw.detail.clone() } else { "Widget" }
-        return (aw.title.clone(), sub)
-    }
-    if selected < rows.len() {
-        let row = rows[selected]
-        return (row.title.clone(), row.kind_label.clone())
-    }
-    ("Switchblade", "Ready")
+priv fn view_emit_root_list_header(
+    mut vs: LauncherViewState,
+    rows: Vec<DisplayRow>,
+    query: str,
+    full_clip: ui.Rect,
+) needs { TextMeasure } {
+    if query.len() == 0 { return () }
+    let n = rows.len()
+    let noun = if n == 1 { "result" } else { "results" }
+    let text = if query.len() <= 48 { "${n} ${noun} \"${query}\"" } else { "${n} ${noun} \"${query[0..utf8_floor(query, 48)]}…\"" }
+    let max_w = PANEL_W - SPINE_X * 2.0
+    view_text(mut vs, ui.Rect { x: SPINE_X, y: ROOT_LIST_HEADER_Y + 2.0, w: max_w, h: 20.0 }, full_clip, view_fit_text(text, max_w, TYPE_UI, 1), size: TYPE_UI, weight: 1, ink: Ink.Quiet)
 }
 
-priv fn root_tile_action_text(rows: Vec<DisplayRow>, widgets: Vec<ActiveWidget>, strip_sel: Option<u64>, selected: u64, actions: ActionsMenuState) -> (str, str) {
-    if actions.open && actions.selected < actions.filtered.len() {
-        let act = actions.filtered[actions.selected]
-        return (act.title.clone(), act.symbol.clone())
+priv fn view_emit_root_tile_label(
+    mut vs: LauncherViewState,
+    tile: ui.Rect,
+    text: str,
+    ink: Ink,
+    state: State,
+    with_caret: bool,
+    full_clip: ui.Rect,
+) needs { TextMeasure } {
+    let label_y = tile.y + 126.0
+    let max_w = tile.w - 28.0
+    let shown = view_fit_text(text, max_w, TYPE_LABEL, 1)
+    let w = view_text_w(shown, TYPE_LABEL, 1)
+    if with_caret {
+        let x0 = tile.x + (tile.w - w) * 0.5
+        view_text(mut vs, ui.Rect { x: x0, y: label_y, w: w + 4.0, h: 20.0 }, full_clip, shown, size: TYPE_LABEL, weight: 1, ink: ink, state: state)
+        view_layer_box(mut vs, ui.Rect { x: x0 + w + 3.0, y: label_y + 2.0, w: 1.5, h: 16.0 }, full_clip, LAYER_BASE, 0.75, 0.0, view_glass_themed(vs.th, GlassTone.Caret), ui.Color.clear())
+    } else {
+        view_text(mut vs, ui.Rect { x: tile.x + 14.0, y: label_y, w: max_w, h: 20.0 }, full_clip, shown, size: TYPE_LABEL, weight: 1, align: 1, ink: ink, state: state)
     }
-    if strip_sel is .Some(si) && si < widgets.len() {
-        return (widget_strip_primary_label(widgets[si]), "arrow.up.forward.app")
-    }
-    if selected < rows.len() {
-        let row = rows[selected]
-        return (row_primary_label(row), root_primary_action_symbol(row))
-    }
-    ("Search", "magnifyingglass")
 }
 
 priv fn view_emit_root_tiles(
@@ -75,49 +91,66 @@ priv fn view_emit_root_tiles(
     widgets: Vec<ActiveWidget>,
     strip_sel: Option<u64>,
     selected: u64,
+    query: str,
     glass: GlassConfig,
     actions: ActionsMenuState,
     full_clip: ui.Rect,
 ) needs { TextMeasure } {
+    let panel = root_panel_rect()
     let left = root_identity_tile_rect()
     let right = root_action_tile_rect()
     view_glass_quad(
-        mut vs, left, full_clip, 2, LAYER_BASE, RADIUS_PILL, RULE_W, 4.0, 0.010, 0.0,
+        mut vs, panel, full_clip, 2, LAYER_BASE, ROOT_PANEL_RADIUS, RULE_W, 8.0, 0.030, 0.0,
         view_faded(vs, view_glass_themed(vs.th, GlassTone.CardActive)),
-        view_faded(vs, view_glass_themed(vs.th, GlassTone.ChipRim)),
-        sheen: 0.55, corner: 0.16, gradient: 0.010,
+        view_faded(vs, view_glass_themed(vs.th, GlassTone.PopoverRim)),
+        sheen: 0.30, corner: 0.14, gradient: 0.012,
     )
     let (fill, rim, glow_s, wash_s) = selection_pill_colors(vs.th, glass)
-    view_glass_quad(
-        mut vs, right, full_clip, 3, LAYER_BASE, RADIUS_PILL, RULE_W, 5.0, glow_s, 0.0,
-        view_faded(vs, fill), view_faded(vs, rim),
-        sheen: 0.80, corner: 0.25, gradient: wash_s,
-    )
-    let (title, sub) = root_tile_identity_text(rows, widgets, strip_sel, selected)
-    let icon_slot = ui.Rect { x: left.x + 10.0, y: left.y + (left.h - 30.0) * 0.5, w: 30.0, h: 30.0 }
-    let has_row = !(strip_sel is .Some(si) && si < widgets.len()) && selected < rows.len()
-    if has_row {
-        view_emit_row_icon(mut vs, rows[selected], st, icon_slot, true, full_clip, LAYER_BASE)
-    } else if strip_sel is .Some(si) && si < widgets.len() {
-        let sym = widgets[si].symbol
-        view_emit_icon(mut vs, icon_slot.inset(5.0), full_clip, sym, ICON_SF_SYMBOL, 1, 16.0, IconTint.Role { ink: Ink.Accent, state: State.Rest })
+    let left_blue = !actions.open
+    let right_blue = actions.open && actions.filtered.len() > 0
+    if left_blue {
+        view_glass_quad(mut vs, left, full_clip, 3, LAYER_BASE, ROOT_TILE_RADIUS, RULE_W, 5.0, glow_s, 0.0, view_faded(vs, fill), view_faded(vs, rim), sheen: 0.75, corner: 0.22, gradient: wash_s)
     } else {
-        view_emit_icon(mut vs, icon_slot.inset(5.0), full_clip, "switchblade.mark", ICON_SF_SYMBOL, 1, 16.0, IconTint.Role { ink: Ink.Quiet, state: State.Rest })
+        view_glass_quad(mut vs, left, full_clip, 2, LAYER_BASE, ROOT_TILE_RADIUS, RULE_W, 4.0, 0.010, 0.0, view_faded(vs, view_glass_themed(vs.th, GlassTone.Control)), view_faded(vs, view_glass_themed(vs.th, GlassTone.ChipRim)), sheen: 0.45, corner: 0.16, gradient: 0.008)
     }
-    let text_x = left.x + 48.0
-    let text_w = left.right() - 12.0 - text_x
-    view_text(mut vs, ui.Rect { x: text_x, y: left.y + 8.0, w: text_w, h: 20.0 }, full_clip, view_fit_text(title, text_w, TYPE_LABEL, 1), size: TYPE_LABEL, weight: 1, ink: Ink.Title, state: State.Selected)
-    if sub.len() > 0 {
-        view_text(mut vs, ui.Rect { x: text_x, y: left.y + 27.0, w: text_w, h: 16.0 }, full_clip, view_fit_text(sub, text_w, TYPE_CHIP, 0), size: TYPE_CHIP, ink: Ink.Faint)
+    if right_blue {
+        view_glass_quad(mut vs, right, full_clip, 3, LAYER_BASE, ROOT_TILE_RADIUS, RULE_W, 5.0, glow_s, 0.0, view_faded(vs, fill), view_faded(vs, rim), sheen: 0.75, corner: 0.22, gradient: wash_s)
+    } else {
+        view_glass_quad(mut vs, right, full_clip, 2, LAYER_BASE, ROOT_TILE_RADIUS, RULE_W, 4.0, 0.010, 0.0, view_faded(vs, view_glass_themed(vs.th, GlassTone.CardActive)), view_faded(vs, view_glass_themed(vs.th, GlassTone.ChipRim)), sheen: 0.40, corner: 0.16, gradient: 0.008)
     }
-    let (action, sym) = root_tile_action_text(rows, widgets, strip_sel, selected, actions)
-    let act_icon = ui.Rect { x: right.x + 14.0, y: right.y + (right.h - 18.0) * 0.5, w: 18.0, h: 18.0 }
-    view_emit_icon(mut vs, act_icon, full_clip, sym, ICON_SF_SYMBOL, 1, 15.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
-    let cap_x = right.right() - 12.0 - 20.0
-    view_emit_keycap(mut vs, cap_x, right.y + (right.h - 20.0) * 0.5, 20.0, "↵", full_clip, LAYER_BASE)
-    let action_x = act_icon.right() + 10.0
-    let action_w = cap_x - 8.0 - action_x
-    if action_w > 8.0 {
-        view_text(mut vs, ui.Rect { x: action_x, y: right.y + 16.0, w: action_w, h: 20.0 }, full_clip, view_fit_text(action, action_w, TYPE_LABEL, 1), size: TYPE_LABEL, weight: 1, ink: Ink.Title, state: State.Selected)
+    let wi: u64 = match strip_sel {
+        .Some(si) => si
+        .None => 0
+    }
+    let has_widget = strip_sel is .Some(si) && si < widgets.len()
+    let has_row = !has_widget && selected < rows.len()
+    let prompt_like = !has_widget && !has_row
+    let label_ink = if left_blue { Ink.Title } else { Ink.Text }
+    let glyph_box = ui.Rect { x: left.x + (left.w - 84.0) * 0.5, y: left.y + 30.0, w: 84.0, h: 84.0 }
+    let left_text = if has_row { rows[selected].title.clone() } else if has_widget { widgets[wi].title.clone() } else if query.len() > 0 { query.clone() } else { "Type..." }
+    if has_row {
+        view_emit_row_icon(mut vs, rows[selected], st, glyph_box, left_blue, full_clip, LAYER_BASE)
+    } else if has_widget {
+        let sym = widgets[wi].symbol
+        view_emit_icon(mut vs, glyph_box.inset(12.0), full_clip, sym, ICON_SF_SYMBOL, 1, 46.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
+    } else {
+        view_emit_icon(mut vs, glyph_box.inset(12.0), full_clip, "switchblade.mark", ICON_SF_SYMBOL, 1, 50.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
+    }
+    view_emit_root_tile_label(mut vs, left, left_text, label_ink, if left_blue { State.Selected } else { State.Rest }, prompt_like, full_clip)
+    let show_action = !prompt_like
+    if show_action {
+        let (action, sym) = if actions.open && actions.selected < actions.filtered.len() {
+            let act = actions.filtered[actions.selected]
+            (act.title.clone(), act.symbol.clone())
+        } else if has_widget {
+            (widget_strip_primary_label(widgets[wi]), "arrow.up.forward.app")
+        } else {
+            let row = rows[selected]
+            (row_primary_label(row), root_primary_action_symbol(row))
+        }
+        let act_glyph = ui.Rect { x: right.x + (right.w - 64.0) * 0.5, y: right.y + 38.0, w: 64.0, h: 64.0 }
+        view_emit_icon(mut vs, act_glyph, full_clip, sym, ICON_SF_SYMBOL, 1, 38.0, IconTint.Role { ink: if right_blue { Ink.Title } else { Ink.Quiet }, state: if right_blue { State.Selected } else { State.Rest } })
+        view_emit_root_tile_label(mut vs, right, action, if right_blue { Ink.Title } else { Ink.Text }, if right_blue { State.Selected } else { State.Rest }, false, full_clip)
+        view_text(mut vs, ui.Rect { x: right.right() - 26.0, y: right.bottom() - 26.0, w: 14.0, h: 16.0 }, full_clip, "↵", size: 12.0, weight: 1, align: 2, ink: Ink.Faint)
     }
 }
