@@ -81,6 +81,7 @@ pub struct RowFrame {
     pub actions_open: bool = false
     /// Draw the selection pill: false for a view that draws it itself (Root's pin glide lifts it).
     pub pill: bool = true
+    pub x: f32 = ROW_PILL_X
     pub w: f32 = ROW_PILL_W
     pub h: f32 = ROW_H
     /// Vertical inset inside a row slot: Schedule's 46 pt rows draw a 44 pt pill.
@@ -91,7 +92,7 @@ pub struct RowFrame {
 /// Draw the row surface for `f` at the row top `ry`, so every list's selection and hover pill stays
 /// one component instead of a copied if/else in each view.
 priv fn view_emit_row_frame(mut vs: LauncherViewState, glass: GlassConfig, ry: f32, clip: ui.Rect, f: RowFrame) {
-    let surf = ui.Rect { x: ROW_PILL_X, y: ry + f.dy, w: f.w, h: f.h }
+    let surf = ui.Rect { x: f.x, y: ry + f.dy, w: f.w, h: f.h }
     if f.selected {
         if f.pill {
             view_emit_selection_surface(mut vs, glass, surf, f.radius, clip)

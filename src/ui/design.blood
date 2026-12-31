@@ -103,6 +103,8 @@ priv const EMPTY_H: f32 = 24.0
 
 /// Left edge of row pills (equal to INSET_OUTER); their corner radius is RADIUS_PILL.
 priv const ROW_PILL_X: f32 = INSET_OUTER
+priv const ROOT_COL_X: f32 = 133.0
+priv const ROOT_COL_W: f32 = 484.0
 
 /// Split-pane divider X shared by Clipboard, Snippets, and Quicklinks.
 priv const CLIP_SPLIT_X: f32 = 330.0

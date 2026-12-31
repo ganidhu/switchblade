@@ -168,7 +168,7 @@ priv fn view_emit_root_footer(
     let is_ext_opt_arg = (tab_target is RootTabTarget.ExtEnterArg { .. }) && has_sel && rows[selected].ext_arg_optional
     let has_arg_tab = (tab_target is RootTabTarget.QuicklinkEnterArg { .. }) || (tab_target is RootTabTarget.ScriptEnterArg { .. }) || ((tab_target is RootTabTarget.ExtEnterArg { .. }) && !is_ext_opt_arg)
     let is_dev_inspect_tab = tab_target is RootTabTarget.DevInspect
-    let hints: Vec<FooterHint> = if strip_idx is .Some(si) {
+    let raw_hints: Vec<FooterHint> = if strip_idx is .Some(si) {
         [FooterHint { label: widget_strip_primary_label(widgets[si]), keys: ["↵"], primary: true }, footer_actions_hint()]
     } else if is_ask {
         [FooterHint { label: "Ask", keys: ["↵"], primary: true }]
@@ -190,9 +190,13 @@ priv fn view_emit_root_footer(
     } else {
         []
     }
+    let hints: Vec<FooterHint> = []
+    for h in raw_hints {
+        if !(h.keys.len() == 1 && h.keys[0] == "↵") { hints.push(h.clone()) }
+    }
     let hints_l = view_emit_footer_hints(mut vs, hints, full_clip)
 
-    let label = if opts.knobs_open { "" } else { root_footer_label(query, opts, rows.len()) }
+    let label = ""
     view_emit_footer_left(
         mut vs,
         FooterLeft { symbol: "switchblade.mark", phase: feedback, label, symbol_pt: 18.0, mark_only: !opts.knobs_open, x: left_x },
@@ -263,7 +267,7 @@ priv fn view_emit_root_row(
     list_clip: ui.Rect,
 ) needs { TextMeasure } {
     let ov: u8 = if (layer & 4) != 0 { RUN_OV } else { 0 }
-    view_emit_row_frame(mut vs, glass, ry, list_clip, row: row_idx, selected: is_sel, actions_open: actions_open, pill: false, h: row_h)
+    view_emit_row_frame(mut vs, glass, ry, list_clip, row: row_idx, selected: is_sel, actions_open: actions_open, pill: false, x: ROOT_COL_X, w: ROOT_COL_W, h: row_h)
     let show_cmd_num = cmd_held && row_idx < 9 && !actions_open && !vs.card_open
     if row_h > ROOT_ROW_H {
         view_emit_calc_preview(mut vs, row, ry, is_sel, ov, list_clip)
@@ -281,7 +285,7 @@ priv fn view_emit_root_row(
         let ink = if is_sel { vs.th.ink_color(Ink.Title, State.Selected, 0.6) } else { vs.th.ink_color(Ink.Text, State.Rest, 0.5) }
         view_layer_box(mut vs, dot, list_clip, layer & ui.QUAD_OVERLAY, dot.w * 0.5, 0.0, ink, ui.Color.clear())
     }
-    let right_edge: f32 = PANEL_W - SPINE_X
+    let right_edge: f32 = ROOT_COL_X + ROOT_COL_W - PAD_INNER
     let meta_l: f32 = if show_cmd_num {
         let slot_lbl = "⌘${row_idx + 1}"
         let badge_l = view_emit_mini_keycaps(mut vs, right_edge, line_y + 9.0, slot_lbl, list_clip, layer, is_sel)
@@ -317,7 +321,7 @@ priv fn view_emit_root_row(
     }
     let alias = root_row_alias(st, row)
     let (end, tagged) = if row.answer_from.len() > 0 || row_is_answer(row) {
-        (view_emit_answer_title(mut vs, row, ROOT_TEXT_X, PANEL_W - 130.0, line_y, is_sel, ov, list_clip) + 2.0, false)
+        (view_emit_answer_title(mut vs, row, ROOT_TEXT_X, ROOT_COL_X + ROOT_COL_W - 20.0, line_y, is_sel, ov, list_clip) + 2.0, false)
     } else {
         let title_limit = root_row_title_limit(row, alias, hide_row_types, meta_l)
         view_emit_alias_title_fit(mut vs, row.title, alias, row.hl_mask64, line_y, meta_l, title_limit, is_sel, layer, list_clip, ROOT_TEXT_X, root_row_middle_truncates(row))
@@ -359,7 +363,7 @@ priv fn view_emit_flip_rows(
     list_clip: ui.Rect,
 ) needs { TextMeasure } {
     let grouped = root_groups_pins(lv)
-    let pill_w = ROW_PILL_W
+    let pill_w = ROOT_COL_W
     let hero: u64 = match vs.row_flip.hero_idx {
         .Some(h) => h
         .None => rows.len()
@@ -367,7 +371,7 @@ priv fn view_emit_flip_rows(
     if !strip_focused && selected < rows.len() && selected != hero {
         let sel_y = lv.row_y(scroll_y, selected) + RootRowFlip.row_offset(vs.row_flip, selected, flip_f)
         if root_row_shows(sel_y, lv.row_height(selected), list_clip) {
-            view_emit_selection_surface(mut vs, glass, ui.Rect { x: ROW_PILL_X, y: sel_y, w: pill_w, h: lv.row_height(selected) }, RADIUS_PILL, list_clip)
+            view_emit_selection_surface(mut vs, glass, ui.Rect { x: ROOT_COL_X, y: sel_y, w: pill_w, h: lv.row_height(selected) }, RADIUS_PILL, list_clip)
         }
     }
     for i: u64 in 0..lv.count {
@@ -382,7 +386,7 @@ priv fn view_emit_flip_rows(
         let hero_clip = if vs.row_flip.held { ui.Rect { x: 0.0, y: 0.0, w: PANEL_W, h: vs.panel_h } } else { list_clip }
         if root_row_shows(hy, lv.row_height(hero), hero_clip) {
             let hero_sel = !strip_focused && hero == selected
-            let pill = ui.Rect { x: ROW_PILL_X, y: hy, w: pill_w, h: lv.row_height(hero) }
+            let pill = ui.Rect { x: ROOT_COL_X, y: hy, w: pill_w, h: lv.row_height(hero) }
             if vs.row_flip.held {
                 view_emit_held_card(mut vs, glass, pill, hero_clip, flip_f, hero_sel)
             } else {
@@ -506,9 +510,9 @@ priv fn view_emit_root_body(
             } else {
                 let vis0 = lv.first_painted_row(scroll_y, list_clip)
                 let vis1 = lv.end_row(scroll_y)
-                view_emit_list_sections(mut vs, lv, scroll_y, list_clip)
+                view_emit_root_list_sections(mut vs, lv, scroll_y, list_clip)
                 if !strip_focused {
-                    view_emit_selection_pill(mut vs, glass, lv, selected, scroll_y, ROW_PILL_W, list_clip)
+                    view_emit_root_selection_pill(mut vs, glass, lv, selected, scroll_y, list_clip)
                 }
                 for row_idx: u64 in vis0..vis1 {
                     let is_sel = !strip_focused && row_idx == selected

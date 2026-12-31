@@ -1,18 +1,18 @@
 /// Root's floating two-tile header panel: selected identity on the left, primary action on the right.
 namespace switchblade
 
-priv const ROOT_PANEL_X: f32 = 173.0
-priv const ROOT_PANEL_Y: f32 = 12.0
-priv const ROOT_PANEL_W: f32 = 404.0
-priv const ROOT_PANEL_H: f32 = 208.0
+priv const ROOT_PANEL_X: f32 = 133.0
+priv const ROOT_PANEL_Y: f32 = 10.0
+priv const ROOT_PANEL_W: f32 = 484.0
+priv const ROOT_PANEL_H: f32 = 248.0
 priv const ROOT_PANEL_RADIUS: f32 = 20.0
 priv const ROOT_TILE_PAD: f32 = 12.0
 priv const ROOT_TILE_GAP: f32 = 12.0
-priv const ROOT_TILE_SIDE: f32 = 184.0
+priv const ROOT_TILE_SIDE: f32 = 224.0
 priv const ROOT_TILE_RADIUS: f32 = 14.0
 priv const ROOT_TILE_TOP: f32 = ROOT_PANEL_Y + ROOT_TILE_PAD
-priv const ROOT_LIST_HEADER_Y: f32 = 232.0
-priv const ROOT_LIST_TOP: f32 = 256.0
+priv const ROOT_LIST_HEADER_Y: f32 = 266.0
+priv const ROOT_LIST_TOP: f32 = 286.0
 
 @budget(max_heap_allocs: 0)
 priv fn root_panel_rect() -> ui.Rect {
@@ -58,8 +58,8 @@ priv fn view_emit_root_list_header(
     let n = rows.len()
     let noun = if n == 1 { "result" } else { "results" }
     let text = if query.len() <= 48 { "${n} ${noun} \"${query}\"" } else { "${n} ${noun} \"${query[0..utf8_floor(query, 48)]}…\"" }
-    let max_w = PANEL_W - SPINE_X * 2.0
-    view_text(mut vs, ui.Rect { x: SPINE_X, y: ROOT_LIST_HEADER_Y + 2.0, w: max_w, h: 20.0 }, full_clip, view_fit_text(text, max_w, TYPE_UI, 1), size: TYPE_UI, weight: 1, ink: Ink.Quiet)
+    let max_w = ROOT_COL_W - ROOT_TILE_PAD * 2.0
+    view_text(mut vs, ui.Rect { x: ROOT_COL_X + ROOT_TILE_PAD, y: ROOT_LIST_HEADER_Y + 2.0, w: max_w, h: 20.0 }, full_clip, view_fit_text(text, max_w, TYPE_UI, 1), size: TYPE_UI, weight: 1, ink: Ink.Quiet)
 }
 
 priv fn view_emit_root_tile_label(
@@ -71,8 +71,8 @@ priv fn view_emit_root_tile_label(
     with_caret: bool,
     full_clip: ui.Rect,
 ) needs { TextMeasure } {
-    let label_y = tile.y + 126.0
-    let max_w = tile.w - 28.0
+    let label_y = tile.y + 142.0
+    let max_w = tile.w - 24.0
     let shown = view_fit_text(text, max_w, TYPE_LABEL, 1)
     let w = view_text_w(shown, TYPE_LABEL, 1)
     if with_caret {
@@ -80,7 +80,7 @@ priv fn view_emit_root_tile_label(
         view_text(mut vs, ui.Rect { x: x0, y: label_y, w: w + 4.0, h: 20.0 }, full_clip, shown, size: TYPE_LABEL, weight: 1, ink: ink, state: state)
         view_layer_box(mut vs, ui.Rect { x: x0 + w + 3.0, y: label_y + 2.0, w: 1.5, h: 16.0 }, full_clip, LAYER_BASE, 0.75, 0.0, view_glass_themed(vs.th, GlassTone.Caret), ui.Color.clear())
     } else {
-        view_text(mut vs, ui.Rect { x: tile.x + 14.0, y: label_y, w: max_w, h: 20.0 }, full_clip, shown, size: TYPE_LABEL, weight: 1, align: 1, ink: ink, state: state)
+        view_text(mut vs, ui.Rect { x: tile.x + 12.0, y: label_y, w: max_w, h: 20.0 }, full_clip, shown, size: TYPE_LABEL, weight: 1, align: 1, ink: ink, state: state)
     }
 }
 
@@ -126,15 +126,15 @@ priv fn view_emit_root_tiles(
     let has_row = !has_widget && selected < rows.len()
     let prompt_like = !has_widget && !has_row
     let label_ink = if left_blue { Ink.Title } else { Ink.Text }
-    let glyph_box = ui.Rect { x: left.x + (left.w - 84.0) * 0.5, y: left.y + 30.0, w: 84.0, h: 84.0 }
+    let glyph_box = ui.Rect { x: left.x + (left.w - 96.0) * 0.5, y: left.y + 30.0, w: 96.0, h: 96.0 }
     let left_text = if has_row { rows[selected].title.clone() } else if has_widget { widgets[wi].title.clone() } else if query.len() > 0 { query.clone() } else { "Type..." }
     if has_row {
         view_emit_row_icon(mut vs, rows[selected], st, glyph_box, left_blue, full_clip, LAYER_BASE)
     } else if has_widget {
         let sym = widgets[wi].symbol
-        view_emit_icon(mut vs, glyph_box.inset(12.0), full_clip, sym, ICON_SF_SYMBOL, 1, 46.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
+        view_emit_icon(mut vs, glyph_box.inset(8.0), full_clip, sym, ICON_SF_SYMBOL, 1, 58.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
     } else {
-        view_emit_icon(mut vs, glyph_box.inset(12.0), full_clip, "switchblade.mark", ICON_SF_SYMBOL, 1, 50.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
+        view_emit_icon(mut vs, glyph_box.inset(8.0), full_clip, "switchblade.mark", ICON_SF_SYMBOL, 1, 62.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
     }
     view_emit_root_tile_label(mut vs, left, left_text, label_ink, if left_blue { State.Selected } else { State.Rest }, prompt_like, full_clip)
     let show_action = !prompt_like
@@ -148,9 +148,37 @@ priv fn view_emit_root_tiles(
             let row = rows[selected]
             (row_primary_label(row), root_primary_action_symbol(row))
         }
-        let act_glyph = ui.Rect { x: right.x + (right.w - 64.0) * 0.5, y: right.y + 38.0, w: 64.0, h: 64.0 }
-        view_emit_icon(mut vs, act_glyph, full_clip, sym, ICON_SF_SYMBOL, 1, 38.0, IconTint.Role { ink: if right_blue { Ink.Title } else { Ink.Quiet }, state: if right_blue { State.Selected } else { State.Rest } })
+        let act_glyph = ui.Rect { x: right.x + (right.w - 84.0) * 0.5, y: right.y + 30.0, w: 84.0, h: 84.0 }
+        view_emit_icon(mut vs, act_glyph, full_clip, sym, ICON_SF_SYMBOL, 1, 50.0, IconTint.Role { ink: if right_blue { Ink.Title } else { Ink.Quiet }, state: if right_blue { State.Selected } else { State.Rest } })
         view_emit_root_tile_label(mut vs, right, action, if right_blue { Ink.Title } else { Ink.Text }, if right_blue { State.Selected } else { State.Rest }, false, full_clip)
-        view_text(mut vs, ui.Rect { x: right.right() - 26.0, y: right.bottom() - 26.0, w: 14.0, h: 16.0 }, full_clip, "↵", size: 12.0, weight: 1, align: 2, ink: Ink.Faint)
+        view_text(mut vs, ui.Rect { x: right.right() - 30.0, y: right.bottom() - 30.0, w: 18.0, h: 18.0 }, full_clip, "↵", size: 13.0, weight: 1, align: 2, ink: Ink.Faint)
     }
 }
+
+priv fn view_emit_root_selection_pill(
+    mut vs: LauncherViewState,
+    glass: GlassConfig,
+    lv: ListViewport,
+    selected: u64,
+    scroll_y: f32,
+    clip: ui.Rect,
+) {
+    let y = lv.row_y(scroll_y, selected)
+    if selected < lv.count && y + lv.row_height(selected) > lv.top - SCROLL_FADE_TOP && y < lv.top + lv.h {
+        view_emit_selection_surface(mut vs, glass, ui.Rect { x: ROOT_COL_X, y, w: ROOT_COL_W, h: lv.row_height(selected) }, RADIUS_PILL, clip)
+    }
+}
+
+priv fn view_emit_root_section_header(mut vs: LauncherViewState, y: f32, title: str, clip: ui.Rect) {
+    view_text(mut vs, ui.Rect { x: ROOT_COL_X + PAD_INNER, y: y + 5.0, w: ROOT_COL_W - PAD_INNER * 2.0, h: 16.0 }, clip, title, size: TYPE_CHIP, weight: 1, ink: Ink.Faint)
+}
+
+priv fn view_emit_root_list_sections(mut vs: LauncherViewState, lv: ListViewport, scroll_y: f32, clip: ui.Rect) {
+    for s: u64 in 0..lv.sections.len() {
+        let hy = lv.header_y(scroll_y, s)
+        if hy + SECTION_HEADER_H > clip.y && hy < clip.y + clip.h {
+            view_emit_root_section_header(mut vs, hy, lv.sections[s].title, clip)
+        }
+    }
+}
+

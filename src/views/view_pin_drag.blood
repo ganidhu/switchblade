@@ -49,16 +49,16 @@ priv fn view_emit_pin_drag(
     let grouped = root_groups_pins(lv)
     let prev = vs.fade
     for s: u64 in 0..lv.sections.len() {
-        view_emit_section_header(mut vs, lv.header_y(scroll_y, s) + vs.pin_drag.header_offset(lv, s, t_ns), lv.sections[s].title, list_clip)
+        view_emit_root_section_header(mut vs, lv.header_y(scroll_y, s) + vs.pin_drag.header_offset(lv, s, t_ns), lv.sections[s].title, list_clip)
     }
     if vs.pin_drag.pins == 0 {
         vs.fade = prev * clamp_unit(vs.pin_drag.header.at(t_ns))
-        if vs.fade > 0.01 { view_emit_section_header(mut vs, lv.row_y(scroll_y, 0) - SECTION_HEADER_H, ROOT_SECTION_PINNED, list_clip) }
+        if vs.fade > 0.01 { view_emit_root_section_header(mut vs, lv.row_y(scroll_y, 0) - SECTION_HEADER_H, ROOT_SECTION_PINNED, list_clip) }
         vs.fade = prev
     }
     let joining = vs.pin_drag.armed && !vs.pin_drag.pinned
     let rise = clamp_unit(vs.pin_drag.lift.at(t_ns))
-    let slot = ui.Rect { x: ROW_PILL_X, y: lv.row_y(scroll_y, from) + vs.pin_drag.row_offset(from, t_ns), w: ROW_PILL_W, h: lv.row_h }.inset_xy(PIN_SLOT_INSET, PIN_SLOT_INSET)
+    let slot = ui.Rect { x: ROOT_COL_X, y: lv.row_y(scroll_y, from) + vs.pin_drag.row_offset(from, t_ns), w: ROOT_COL_W, h: lv.row_h }.inset_xy(PIN_SLOT_INSET, PIN_SLOT_INSET)
     vs.fade = prev * rise
     view_layer_box(
         mut vs, slot, list_clip, LAYER_BASE, RADIUS_PILL - PIN_SLOT_INSET, RULE_W,
@@ -72,7 +72,7 @@ priv fn view_emit_pin_drag(
             view_emit_root_row(mut vs, st, rows[i], i, ry, lv.row_h, false, grouped, false, false, hide_row_types, glass, LAYER_BASE, list_clip)
         }
     }
-    let pill = ui.Rect { x: ROW_PILL_X, y: vs.pin_drag.card_y(lv, t_ns), w: ROW_PILL_W, h: lv.row_h }
+    let pill = ui.Rect { x: ROOT_COL_X, y: vs.pin_drag.card_y(lv, t_ns), w: ROOT_COL_W, h: lv.row_h }
     view_emit_held_card(mut vs, glass, pill, full_clip, rise, true)
     // The pin glyph a favorite shows in search is the cue that letting go pins this row.
     let held = rows[from].clone()

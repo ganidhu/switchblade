@@ -492,7 +492,7 @@ test "Root scrolls widgets, section headers and results together through the sea
         LauncherViewState.settle_motion(mut vs)
         render_launcher(mut vs, st, FrameOptions { mode: ViewMode.Root, headless: true }, 1000, 1_000_000_000)
         assert vt_find_run(vs, "Break") is .Some(t) && vt_rect(t.rect).y == card.y + 8.0
-        assert vs.buffers.runs.any(|r: ui.TextRun| -> bool { vt_rect(r.rect).y == ROOT_TILE_TOP + 126.0 })
+        assert vs.buffers.runs.any(|r: ui.TextRun| -> bool { vt_rect(r.rect).y == ROOT_TILE_TOP + 142.0 })
         assert vs.buffers.quads.any(|q: ui.QuadInst| -> bool { vt_rect(q.rect) == action })
         let snap = build_ui_snapshot(st, vs)
         assert snap.elements.any(|el: UiElement| -> bool { el.ref_id == "widget:0" && el.rect == card && el.scrollable && el.offscreen })
@@ -515,12 +515,12 @@ test "Root widget space is never a row and paging follows the visible rows" {
     let lv = root_list_viewport_ex(20, true)
     assert lv.first_row(ROOT_BANNER_OFFSET + ROOT_ROW_H) == 1
     assert lv.first_full_row(ROOT_BANNER_OFFSET + 1.0) == 1
-    assert lv.end_row(0.0) == 4
-    assert lv.end_row(ROOT_BANNER_OFFSET) == 5
+    assert lv.end_row(0.0) == 3
+    assert lv.end_row(ROOT_BANNER_OFFSET) == 4
     assert lv.hit(ROOT_LIST_TOP + 1.0, ROOT_BANNER_OFFSET) == Option<u64>.Some(0)
     assert lv.hit(ROOT_LIST_TOP - 1.0, ROOT_BANNER_OFFSET + ROOT_ROW_H) is .None
-    assert !root_list_viewport_ex(3, true).overflows()
-    assert root_list_viewport_ex(4, true).overflows()
+    assert !root_list_viewport_ex(2, true).overflows()
+    assert root_list_viewport_ex(3, true).overflows()
     let st = test_launcher(ViewMode.Root, true)
     let vs = LauncherViewState.new()
     st.scroll_y = lv.max_scroll()

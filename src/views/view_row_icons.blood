@@ -105,7 +105,7 @@ priv fn ext_tint_preset_and_ink(tint: ExtTint, base_accent: AccentPreset) -> (Ac
 @budget(max_heap_allocs: 0)
 priv fn root_row_icon_rect(ry: f32) -> ui.Rect {
     let inset = (ROOT_ROW_H - ROOT_ICON_SIZE) * 0.5
-    ui.Rect.new(ROW_PILL_X + inset, ry + inset, ROOT_ICON_SIZE, ROOT_ICON_SIZE)
+    ui.Rect.new(ROOT_COL_X + inset, ry + inset, ROOT_ICON_SIZE, ROOT_ICON_SIZE)
 }
 
 @derive(Copy)

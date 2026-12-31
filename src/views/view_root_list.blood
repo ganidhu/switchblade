@@ -10,7 +10,7 @@ priv fn root_running_dot_rect(icon: ui.Rect) -> ui.Rect {
 /// Root reserves 30 pt for a native app icon, with a 24 pt optical body.
 priv const ROOT_ROW_H: f32 = 40.0
 priv const ROOT_ICON_SIZE: f32 = 30.0
-priv const ROOT_TEXT_X: f32 = ROW_PILL_X + 8.0 + 24.0 + 10.0
+priv const ROOT_TEXT_X: f32 = ROOT_COL_X + 8.0 + 24.0 + 10.0
 
 /// The standard list: 360 pt (10 × 36 pt) directly from `LIST_TOP` down to `LIST_BOTTOM`.
 @budget(max_heap_allocs: 0)
