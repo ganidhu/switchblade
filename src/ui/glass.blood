@@ -1,4 +1,4 @@
-/// Glass configuration: 5 neutral built-in presets from airiest to densest (Mist, Dusk, Obsidian,
+/// Glass configuration: 5 warm-neutral built-in presets from airiest to densest (Mist, Dusk, Obsidian,
 /// Carbon, Solid), each with a Dark and a Light form the appearance picks between, plus 6 persistent
 /// custom slots (Custom 1–6), typed `switchblade_host.SwitchbladeGlassKnobs` mapping with
 /// slot-occupancy mask, and TSV persistence.
@@ -115,12 +115,12 @@ pub struct GlassConfig {
     pub inner_wash: f32 = 0.0
     pub pill_fill: f32 = 0.015
     pub pill_rim: f32 = 0.0
-    pub fill_r: u8 = 14
+    pub fill_r: u8 = 18
     pub fill_g: u8 = 14
-    pub fill_b: u8 = 14
-    pub rim_r: u8 = 242
-    pub rim_g: u8 = 242
-    pub rim_b: u8 = 242
+    pub fill_b: u8 = 12
+    pub rim_r: u8 = 250
+    pub rim_g: u8 = 238
+    pub rim_b: u8 = 224
 }
 
 /// Everything a glass picker offers: the theme the built-in presets draw in, and the six
@@ -379,21 +379,21 @@ priv fn glass_preset_from_cli(v: str) -> Option<GlassPreset> {
     }
 }
 
-/// One neutral tier: a gray fill and a gray rim (each one level on all three channels), then the
+/// One warm-neutral tier: a three-channel fill and rim with a slight rust warmth, then the
 /// knobs that set how much desktop it lets through and how firm its hairline is.
-priv fn glass_tier(preset: GlassPreset, light: bool, fill: u8, rim: u8, veil: (f32, f32), backdrop_frost: f32, shadow_opacity: f32, rim_alpha: f32) -> GlassConfig {
+priv fn glass_tier(preset: GlassPreset, light: bool, fill: (u8, u8, u8), rim: (u8, u8, u8), veil: (f32, f32), backdrop_frost: f32, shadow_opacity: f32, rim_alpha: f32) -> GlassConfig {
     GlassConfig {
         preset,
         backdrop_frost, native_tint: veil.1, shadow_opacity, fill_alpha: veil.0, rim_alpha,
         pill_fill: if light { 0.024 } else { 0.015 },
-        fill_r: fill, fill_g: fill, fill_b: fill,
-        rim_r: rim, rim_g: rim, rim_b: rim,
+        fill_r: fill.0, fill_g: fill.1, fill_b: fill.2,
+        rim_r: rim.0, rim_g: rim.1, rim_b: rim.2,
     }
 }
 
 /// The values of a built-in preset in `theme`, or the defaults tagged `preset` for a Custom one.
 ///
-/// Every built-in is neutral gray with no color cast. Its rim ink defines the
+/// Every built-in is warm neutral with rust-tinted fill and rim. Its rim ink defines the
 /// contrast of the panel bevel; the opposite edge separates it from the desktop.
 /// The five step from the most desktop showing through (Mist) to next to none
 /// (Solid): the sheet and the tint under it both thicken.
@@ -406,20 +406,20 @@ priv fn glass_tier(preset: GlassPreset, light: bool, fill: u8, rim: u8, veil: (f
 pub fn GlassConfig.for_preset_in(preset: GlassPreset, theme: Theme) -> GlassConfig {
     if theme is Theme.Light {
         return match preset {
-            GlassPreset.Mist => glass_tier(preset, true, 230, 32, (0.86, 0.20), 0.80, 0.36, 0.055),
-            GlassPreset.Dusk => glass_tier(preset, true, 234, 32, (0.92, 0.40), 0.86, 0.40, 0.060),
-            GlassPreset.Obsidian => glass_tier(preset, true, 238, 28, (0.94, 0.54), 0.88, 0.42, 0.071),
-            GlassPreset.Carbon => glass_tier(preset, true, 241, 36, (0.96, 0.66), 0.92, 0.44, 0.050),
-            GlassPreset.Solid => glass_tier(preset, true, 244, 40, (0.98, 0.90), 0.96, 0.44, 0.044),
+            GlassPreset.Mist => glass_tier(preset, true, (235, 230, 223), (42, 34, 28), (0.86, 0.20), 0.80, 0.36, 0.055),
+            GlassPreset.Dusk => glass_tier(preset, true, (241, 233, 225), (42, 34, 28), (0.92, 0.40), 0.86, 0.40, 0.060),
+            GlassPreset.Obsidian => glass_tier(preset, true, (244, 236, 228), (36, 28, 22), (0.94, 0.54), 0.88, 0.42, 0.071),
+            GlassPreset.Carbon => glass_tier(preset, true, (247, 239, 231), (44, 36, 30), (0.96, 0.66), 0.92, 0.44, 0.050),
+            GlassPreset.Solid => glass_tier(preset, true, (250, 242, 234), (48, 40, 34), (0.98, 0.90), 0.96, 0.44, 0.044),
             _ => GlassConfig { preset },
         }
     }
     match preset {
-        GlassPreset.Mist => glass_tier(preset, false, 20, 242, (0.36, 0.22), 0.80, 0.50, 0.055),
+        GlassPreset.Mist => glass_tier(preset, false, (20, 17, 14), (246, 234, 220), (0.36, 0.22), 0.80, 0.50, 0.055),
         GlassPreset.Dusk => GlassConfig { preset },
-        GlassPreset.Obsidian => glass_tier(preset, false, 12, 248, (0.86, 0.58), 0.88, 0.64, 0.077),
-        GlassPreset.Carbon => glass_tier(preset, false, 10, 236, (0.91, 0.66), 0.92, 0.74, 0.044),
-        GlassPreset.Solid => glass_tier(preset, false, 10, 236, (0.98, 0.90), 0.96, 0.74, 0.038),
+        GlassPreset.Obsidian => glass_tier(preset, false, (14, 11, 9), (252, 242, 230), (0.86, 0.58), 0.88, 0.64, 0.077),
+        GlassPreset.Carbon => glass_tier(preset, false, (12, 9, 8), (248, 236, 224), (0.91, 0.66), 0.92, 0.74, 0.044),
+        GlassPreset.Solid => glass_tier(preset, false, (12, 9, 8), (248, 234, 220), (0.98, 0.90), 0.96, 0.74, 0.038),
         _ => GlassConfig { preset },
     }
 }
@@ -613,12 +613,12 @@ pub fn GlassConfig.from_knobs(k: switchblade_host.SwitchbladeGlassKnobs) -> Glas
         inner_wash: k.inner_wash,
         pill_fill: k.pill_fill,
         pill_rim: k.pill_rim,
-        fill_r: glass_rgb_channel(frgb, 16, 14),
+        fill_r: glass_rgb_channel(frgb, 16, 18),
         fill_g: glass_rgb_channel(frgb, 8, 14),
-        fill_b: glass_rgb_channel(frgb, 0, 14),
-        rim_r: glass_rgb_channel(rrgb, 16, 242),
-        rim_g: glass_rgb_channel(rrgb, 8, 242),
-        rim_b: glass_rgb_channel(rrgb, 0, 242),
+        fill_b: glass_rgb_channel(frgb, 0, 12),
+        rim_r: glass_rgb_channel(rrgb, 16, 250),
+        rim_g: glass_rgb_channel(rrgb, 8, 238),
+        rim_b: glass_rgb_channel(rrgb, 0, 224),
     }
 }
 

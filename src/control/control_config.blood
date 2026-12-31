@@ -372,7 +372,7 @@ priv fn config_default_json(id: ConfigKey, platform: Platform) -> str {
         ConfigKey.AlmostMaximizeSize => "\"90\""
         ConfigKey.WindowCycling => "\"sizes\""
         ConfigKey.Appearance => "\"system\""
-        ConfigKey.Accent => "\"sapphire\""
+        ConfigKey.Accent => "\"copper\""
         ConfigKey.UiScale => "\"default\""
         ConfigKey.DefaultPanel => "\"expanded\""
         ConfigKey.AppIcon => jstr(DEFAULT_APP_ICON)

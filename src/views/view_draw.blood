@@ -29,12 +29,6 @@ pub enum GlassTone {
     Caret,
 }
 
-/// Dynamic user-knobbed neutral glass tint (used only for live GlassConfig pill_fill / pill_rim).
-@budget(max_heap_allocs: 0)
-priv fn view_glass_tint(th: Theme, alpha: f32) -> ui.Color {
-    th.border_row(Border.GlassRim, State.Rest).with_alpha(alpha)
-}
-
 /// Zero-allocation linear Display P3 color for every named glass overlay & accent tint role in theme `th`.
 /// Dark ink over light glass moves luminance far less than light ink over dark glass, so the Light
 /// theme scales the neutral overlay alphas by 3.
@@ -272,6 +266,11 @@ priv fn view_ink_text_hl(
                 mut vs.buffers, ui.Rect { x, y: rect.y, w: seg_w + 1.0, h: rect.h },
                 clip, off + from.to_u32(), (to - from).to_u32(), size, weight, align & RUN_OV, r8, g8, b8, a8,
             )
+            if lit {
+                let ul_layer: u32 = if (align & RUN_OV) != 0 { LAYER_OV_ROUND } else { LAYER_BASE }
+                let ul = hi.with_alpha(hi.a * 0.88)
+                view_layer_box(mut vs, ui.Rect { x, y: rect.y + rect.h - 4.5, w: seg_w, h: 1.5 }, clip, ul_layer, 0.75, 0.0, ul, ui.Color.clear())
+            }
             x = x + seg_w
             from = to
         }

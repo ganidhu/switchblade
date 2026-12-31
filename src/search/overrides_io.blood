@@ -158,7 +158,7 @@ pub fn OverrideStore.encode_tsv(o: OverrideStore) -> str {
     ov_put_flag(mut buf, "D", o.show_dock_icon, o.show_dock_icon_set, false)
     ov_put_flag(mut buf, "B", o.show_menu_bar_icon, o.show_menu_bar_icon_set, false)
     ov_put_flag(mut buf, "MN", o.meeting_notifications, o.meeting_notifications_set, false)
-    if o.accent != AccentPreset.Sapphire { buf.push_str("C\t${o.accent.ix()}\n") }
+    if o.accent != AccentPreset.Copper { buf.push_str("C\t${o.accent.ix()}\n") }
     if o.appearance != AppearanceMode.System { buf.push_str("AP\t${o.appearance.ix()}\n") }
     let icon_slug = normalize_app_icon(o.app_icon)
     if icon_slug != DEFAULT_APP_ICON || o.app_icon_blood { buf.push_str("N\t$icon_slug\n") }
@@ -284,7 +284,10 @@ pub fn OverrideStore.decode_tsv_on(raw: str, platform: Platform, sys_drive: u8) 
                 }
             }
             "K" => o.summon_hotkey = summon_hotkey_decode_tsv(cols)
-            "C" => o.accent = AccentPreset.from_ix(std.num.parse_u64(c1) ?? 0)
+            "C" => {
+                let ci = std.num.parse_u64(c1) ?? 2
+                o.accent = if ci < 4 { AccentPreset.from_ix(ci) } else { AccentPreset.Copper }
+            }
             "AP" => o.appearance = AppearanceMode.from_ix(std.num.parse_u64(c1) ?? 0)
             "N" => {
                 has_edition = true

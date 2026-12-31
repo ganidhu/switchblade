@@ -48,14 +48,14 @@ test "every built-in preset keeps its ink legible across its backdrop envelope, 
     assert GlassConfig.encode_tsv(d) == GlassConfig.encode_tsv(GlassConfig.for_preset_in(GlassPreset.Dusk, Theme.Dark))
 }
 
-test "every built-in preset is pure neutral gray in both themes: dark glass with a light rim, light glass with a dark rim" {
+test "every built-in preset is warm neutral in both themes: dark glass with a light rim, light glass with a dark rim" {
     for theme: Theme in GT_THEMES {
         for i in 0..GLASS_BUILTIN_COUNT {
             let g = GlassConfig.for_preset_in(GLASS_BUILTINS[i], theme)
-            assert g.fill_r == g.fill_g && g.fill_g == g.fill_b
-            assert g.rim_r == g.rim_g && g.rim_g == g.rim_b
+            assert g.fill_r > g.fill_g && g.fill_g > g.fill_b
+            assert g.rim_r > g.rim_g && g.rim_g > g.rim_b
             if theme == Theme.Light {
-                assert g.fill_r >= 230 && g.fill_r <= 244 && g.rim_r <= 48
+                assert g.fill_r >= 230 && g.fill_r <= 250 && g.rim_r <= 48
                 // The window adds the sheet's linear-light premultiplied color to its backdrop. Kept at
                 // or under the sheet's own alpha, it leaves room for a white backdrop without
                 // saturating, so the selection pill and the other faint overlays still show.
@@ -81,7 +81,7 @@ test "built-in glass leaves the bevel to the panel with no native rim, glow or w
     }
 }
 
-priv fn gt_gray(rgb: u32) -> u32 { rgb & 255 }
+priv fn gt_channel(rgb: u32, shift: u32) -> u32 { (rgb >> shift) & 255 }
 
 test "the presets step from airiest to densest in both themes, and their chips show it" {
     for theme: Theme in GT_THEMES {
@@ -98,8 +98,8 @@ test "the presets step from airiest to densest in both themes, and their chips s
             assert denser.fill_alpha >= airier.fill_alpha && denser.native_tint >= airier.native_tint
             // A chip is its glass over a mid-gray desktop, so the row runs toward the fill's own
             // tone: darker and darker on dark glass, lighter and lighter on light glass.
-            assert (chips[i].fill_rgb >> 16) == gt_gray(chips[i].fill_rgb)
-            assert if theme == Theme.Light { gt_gray(chips[i].fill_rgb) > gt_gray(chips[i - 1].fill_rgb) } else { gt_gray(chips[i].fill_rgb) < gt_gray(chips[i - 1].fill_rgb) }
+            assert gt_channel(chips[i].fill_rgb, 16) > gt_channel(chips[i].fill_rgb, 8) && gt_channel(chips[i].fill_rgb, 8) > gt_channel(chips[i].fill_rgb, 0)
+            assert if theme == Theme.Light { gt_channel(chips[i].fill_rgb, 16) > gt_channel(chips[i - 1].fill_rgb, 16) } else { gt_channel(chips[i].fill_rgb, 16) < gt_channel(chips[i - 1].fill_rgb, 16) }
         }
         // Solid lets next to nothing through; Mist is the only dark preset under two thirds.
         assert GlassConfig.for_preset_in(GlassPreset.Solid, theme).envelope().alpha_eff >= 0.99
@@ -139,8 +139,10 @@ test "the base rim ink matches its specified contrast on dark and light glass" {
             let step_r = gt_rim_step(ir * cov, cov, g.fill_r)
             let step_g = gt_rim_step(ig * cov, cov, g.fill_g)
             let step_b = gt_rim_step(ib * cov, cov, g.fill_b)
-            let want = g.rim_alpha * (g.rim_g.to_f32() - g.fill_g.to_f32()) / 255.0
-            assert (step_r - want).abs() < 0.004 && (step_g - want).abs() < 0.004 && (step_b - want).abs() < 0.004
+            let want_r = g.rim_alpha * (g.rim_r.to_f32() - g.fill_r.to_f32()) / 255.0
+            let want_g = g.rim_alpha * (g.rim_g.to_f32() - g.fill_g.to_f32()) / 255.0
+            let want_b = g.rim_alpha * (g.rim_b.to_f32() - g.fill_b.to_f32()) / 255.0
+            assert (step_r - want_r).abs() < 0.004 && (step_g - want_g).abs() < 0.004 && (step_b - want_b).abs() < 0.004
             assert step_g.abs() >= 0.029 && step_g.abs() <= 0.072
             assert if light { step_g < 0.0 } else { step_g > 0.0 }
             // The linear coverage behind that step is nothing like the number: a fraction of it for
@@ -351,7 +353,7 @@ test "stepping visits the five built-in presets in picker order, and the chips l
     let carbon = GlassConfig.for_preset_in(GlassPreset.Carbon, Theme.Dark)
     assert chips[3].fill_rgb == glass_preview_rgb(carbon) && chips[3].rim_rgb == glass_pack_rgb(carbon.rim_r, carbon.rim_g, carbon.rim_b)
     // An opaque glass previews as its own fill; a clear one as the mid-gray behind it.
-    assert glass_preview_rgb(GlassConfig { fill_alpha: 1.0, native_tint: 0.0 }) == glass_pack_rgb(14, 14, 14)
+    assert glass_preview_rgb(GlassConfig { fill_alpha: 1.0, native_tint: 0.0 }) == glass_pack_rgb(18, 14, 12)
     assert glass_preview_rgb(GlassConfig { fill_alpha: 0.0, native_tint: 0.0 }) == glass_pack_rgb(128, 128, 128)
 }
 

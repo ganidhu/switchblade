@@ -6,7 +6,7 @@ namespace switchblade
 @derive(Copy)
 pub struct Palette {
     pub mode: Theme
-    pub accent: AccentPreset = AccentPreset.Sapphire
+    pub accent: AccentPreset = AccentPreset.Copper
     pub graphite: bool = false
     pub custom: CustomTheme = CustomTheme {}
 }
@@ -73,7 +73,7 @@ priv fn graphite(tone: Graphite) -> ui.Color {
     match tone {
         .Sheet => graphite_gray(44, 0.96)
         .Rim => graphite_gray(255, 0.035)
-        .Selection => graphite_gray(73, 1.0)
+        .Selection => color_from_srgb_u8(26, 104, 224, 0.96)
         .Key => graphite_gray(64, 1.0)
         .SelectedKey => graphite_gray(92, 1.0)
         .Rule => graphite_gray(66, 1.0)

@@ -631,7 +631,7 @@ test "SwitchbladeGlassKnobs lowers to the 28-byte ui.GlassKnobs with the panel r
     let k = switchblade_host.SwitchbladeGlassKnobs.zero()
     let g = to_ui_glass_knobs(k, PANEL_RADIUS, false)
     assert g.corner_radius == PANEL_RADIUS && g.glass_opacity == 0.0 && g.frost_opacity == 0.0
-    assert g.tint_rgb == 921102u32 && g.style is ui.GlassStyle.Regular
+    assert g.tint_rgb == 0x120E0Cu32 && g.style is ui.GlassStyle.Regular
 }
 
 test "the host boundary files name the ui/switchblade_host seams and no other file does" {

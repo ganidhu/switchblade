@@ -46,7 +46,7 @@ pub struct CliOptions {
     /// `--headless-cmd-held`: render with ⌘ held on the first frame (demo or headless proofs only).
     pub proof_cmd_held: bool = false
     /// `--accent copper`: draw with that accent preset (demo or headless proofs only).
-    pub proof_accent: AccentPreset = AccentPreset.Sapphire
+    pub proof_accent: AccentPreset = AccentPreset.Copper
     /// `--icon FINISH`: App icon finish (demo or headless proofs only).
     pub proof_icon: str = ""
     /// `--blood`: enable the Thread icon variant in demo/headless proofs.

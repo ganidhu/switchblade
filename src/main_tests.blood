@@ -95,7 +95,7 @@ test "--headless-strip asks for the first Root widget and takes no value" {
 test "--accent and --light pick a proof accent and the light glass" {
     assert cli_test("--accent", "copper").proof_accent == AccentPreset.Copper
     assert cli_test("--accent", "Mono").proof_accent == AccentPreset.Monochrome
-    assert cli_test("--accent", "nonsense").proof_accent == AccentPreset.Sapphire
+    assert cli_test("--accent", "nonsense").proof_accent == AccentPreset.Copper
     assert cli_test("--accent", "").problem is .Some
     let o = cli_test("--light", "--demo")
     assert o.proof_appearance is AppearanceMode.Light && o.demo && o.problem is .None

@@ -118,16 +118,16 @@ test "settings list seven nested tabs at rest and search every tab while a query
 
 test "accent and screen-share privacy persist as C and S rows only when they leave the defaults" {
     let o = OverrideStore.new()
-    assert o.accent == AccentPreset.Sapphire && !o.screen_share_private
+    assert o.accent == AccentPreset.Copper && !o.screen_share_private
     let base = OverrideStore.encode_tsv(o)
     assert !std.text.contains(base, "C\t") && !std.text.contains(base, "S\t")
-    o.accent = AccentPreset.Copper
+    o.accent = AccentPreset.Sapphire
     o.screen_share_private = true
     let raw = OverrideStore.encode_tsv(o)
-    assert std.text.contains(raw, "C\t2\n") && std.text.contains(raw, "S\t1\n")
+    assert std.text.contains(raw, "C\t0\n") && std.text.contains(raw, "S\t1\n")
     let back = OverrideStore.decode_tsv(raw)
-    assert back.accent == AccentPreset.Copper && back.screen_share_private
-    assert OverrideStore.decode_tsv("C\t9\nS\t0\n").accent == AccentPreset.Sapphire
+    assert back.accent == AccentPreset.Sapphire && back.screen_share_private
+    assert OverrideStore.decode_tsv("C\t9\nS\t0\n").accent == AccentPreset.Copper
     assert !OverrideStore.decode_tsv("S\t0\n").screen_share_private
 }
 
@@ -141,7 +141,7 @@ test "accents step both ways with wrap and keep their order and names" {
 
 test "Sapphire reads the base theme and other accents recolor only the accent roles" {
     for th in [Theme.Dark, Theme.Light] {
-        let sap = Palette { mode: th }
+        let sap = Palette { mode: th, accent: AccentPreset.Sapphire }
         let cop = Palette { mode: th, accent: AccentPreset.Copper }
         assert sap.ink_row(Ink.Accent, State.Rest).srgb == th.ink_row(Ink.Accent, State.Rest).srgb
         assert sap.surface_row(Surface.AccentSolid, State.Hover).srgb == th.surface_row(Surface.AccentSolid, State.Hover).srgb
@@ -328,9 +328,9 @@ test "settings drill-in to App Icon 3D Studio, Escape back, and <-/-> stepping w
 
             app_set_query_plain(mut st, "accent")
             st.selected = 0
-            assert st.input.query_cursor == 6 && st.overrides.accent == AccentPreset.Sapphire
+            assert st.input.query_cursor == 6 && st.overrides.accent == AccentPreset.Copper
             app_handle_key(mut st, mut vs, host, KEY_RIGHT, 0, 300)
-            assert st.overrides.accent == AccentPreset.Monochrome && st.input.query_cursor == 6
+            assert st.overrides.accent == AccentPreset.Teal && st.input.query_cursor == 6
             app_handle_key(mut st, mut vs, host, KEY_LEFT, MOD_ALT, 350)
             assert st.input.query_cursor == 0
 
