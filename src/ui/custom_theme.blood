@@ -360,13 +360,13 @@ priv fn selection_pill_colors(th: Palette, glass: GlassConfig) -> (ui.Color, ui.
         return (sel.to_ui(), rim, 0.0, 0.0)
     }
     let gt = if th.custom.has_any() { th.mode } else { glass_theme(glass) }
-    let deep = th.mode.control_row(Control.Solid, State.Rest)
+    let deep = th.mode.control_row(Control.Tint, State.Rest)
     let edge = th.mode.control_row(Control.SolidRim, State.Rest)
     let k = std.num.clamp(glass.pill_fill / 0.015, 0.6, 1.6)
     if gt == Theme.Light {
-        (deep.with_alpha(std.num.clamp(0.80 * k, 0.72, 0.92)), edge.with_alpha(0.86), 0.022, 0.026)
+        (deep.with_alpha(std.num.clamp(0.20 * k, 0.16, 0.28)), edge.with_alpha(0.50), 0.014, 0.018)
     } else {
-        (deep.with_alpha(std.num.clamp(0.56 * k, 0.48, 0.70)), edge.with_alpha(0.72), 0.014, 0.018)
+        (deep.with_alpha(std.num.clamp(0.34 * k, 0.28, 0.44)), edge.with_alpha(0.52), 0.010, 0.014)
     }
 }
 

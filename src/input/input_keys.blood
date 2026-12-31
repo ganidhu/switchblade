@@ -560,6 +560,8 @@ priv fn app_handle_key(mut st: LauncherState, mut vs: LauncherViewState, host: H
         ()
     } else if app_try_query_edit_key(mut st, mut vs, host, key, m, now_ns) {
         ()
+    } else if key == KEY_TAB && !m.shift && st.mode is ViewMode.Root && !st.overlay.actions.open && (st.scope is SearchScope.Root) && (st.input.active_arg is .None) && st.selected < st.rows.len() && !std.text.contains(st.query, "/") && (app_root_tab_target(st) is RootTabTarget.None) {
+        app_open_actions(mut st, host)
     } else if key == KEY_TAB && !(st.mode is ViewMode.Dictionary || st.mode is ViewMode.Translate || st.mode is ViewMode.Scratchpad || st.mode is ViewMode.Plugin) {
         if st.mode is ViewMode.Root && !focused_compact(st) && root_uses_stock_card(st.rows, st.live.root_widgets.len() > 0) {
             app_stock_set_range(mut st, mut vs, host, stock_range_step(st.live.stocks.range, m.shift))

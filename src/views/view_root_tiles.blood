@@ -13,6 +13,8 @@ priv const ROOT_TILE_RADIUS: f32 = 14.0
 priv const ROOT_TILE_TOP: f32 = ROOT_PANEL_Y + ROOT_TILE_PAD
 priv const ROOT_LIST_HEADER_Y: f32 = 264.0
 priv const ROOT_LIST_TOP: f32 = 284.0
+priv const ROOT_LIST_BOTTOM: f32 = 424.0
+priv const ROOT_LIST_CARD_TOP: f32 = ROOT_LIST_HEADER_Y - 2.0
 
 @budget(max_heap_allocs: 0)
 priv fn root_panel_rect() -> ui.Rect {
@@ -58,7 +60,15 @@ priv fn view_emit_root_list_header(
     let n = rows.len()
     let noun = if n == 1 { "result" } else { "results" }
     let text = if query.len() <= 48 { "${n} ${noun} \"${query}\"" } else { "${n} ${noun} \"${query[0..utf8_floor(query, 48)]}…\"" }
-    let max_w = ROOT_COL_W - ROOT_TILE_PAD * 2.0
+    let chip_r = ROOT_COL_X + ROOT_COL_W - ROOT_TILE_PAD
+    let chip_o = ui.Rect { x: chip_r - 48.0, y: ROOT_LIST_HEADER_Y + 3.0, w: 48.0, h: 18.0 }
+    let chip_s = ui.Rect { x: chip_o.x - 6.0 - 48.0, y: ROOT_LIST_HEADER_Y + 3.0, w: 48.0, h: 18.0 }
+    for chip in [chip_s, chip_o] {
+        view_layer_box(mut vs, chip, full_clip, LAYER_BASE, 9.0, RULE_W, view_glass_themed(vs.th, GlassTone.Control), view_glass_themed(vs.th, GlassTone.ChipRim))
+    }
+    view_text(mut vs, chip_s, full_clip, "⌘S", size: TYPE_CHIP, align: 1, ink: Ink.Quiet)
+    view_text(mut vs, chip_o, full_clip, "⌘O", size: TYPE_CHIP, align: 1, ink: Ink.Quiet)
+    let max_w = chip_s.x - 8.0 - (ROOT_COL_X + ROOT_TILE_PAD)
     view_text(mut vs, ui.Rect { x: ROOT_COL_X + ROOT_TILE_PAD, y: ROOT_LIST_HEADER_Y + 2.0, w: max_w, h: 20.0 }, full_clip, view_fit_text(text, max_w, TYPE_UI, 1), size: TYPE_UI, weight: 1, ink: Ink.Quiet)
 }
 
@@ -69,6 +79,7 @@ priv fn view_emit_root_tile_label(
     ink: Ink,
     state: State,
     with_caret: bool,
+    underline: bool,
     full_clip: ui.Rect,
 ) needs { TextMeasure } {
     let label_y = tile.y + 142.0
@@ -81,6 +92,10 @@ priv fn view_emit_root_tile_label(
         view_layer_box(mut vs, ui.Rect { x: x0 + w + 3.0, y: label_y + 2.0, w: 1.5, h: 16.0 }, full_clip, LAYER_BASE, 0.75, 0.0, view_glass_themed(vs.th, GlassTone.Caret), ui.Color.clear())
     } else {
         view_text(mut vs, ui.Rect { x: tile.x + 12.0, y: label_y, w: max_w, h: 20.0 }, full_clip, shown, size: TYPE_LABEL, weight: 1, align: 1, ink: ink, state: state)
+        if underline && text.len() > 0 {
+            let x0 = tile.x + (tile.w - w) * 0.5
+            view_layer_box(mut vs, ui.Rect { x: x0, y: label_y + 17.0, w: w, h: 1.5 }, full_clip, LAYER_BASE, 0.75, 0.0, vs.th.ink_color(ink, state, 0.85), ui.Color.clear())
+        }
     }
 }
 
@@ -136,7 +151,7 @@ priv fn view_emit_root_tiles(
     } else {
         view_emit_icon(mut vs, glyph_box.inset(8.0), full_clip, "switchblade.mark", ICON_SF_SYMBOL, 1, 62.0, IconTint.Role { ink: Ink.Title, state: State.Selected })
     }
-    view_emit_root_tile_label(mut vs, left, left_text, label_ink, if left_blue { State.Selected } else { State.Rest }, prompt_like, full_clip)
+    view_emit_root_tile_label(mut vs, left, left_text, label_ink, if left_blue { State.Selected } else { State.Rest }, prompt_like, !prompt_like, full_clip)
     let show_action = !prompt_like
     if show_action {
         let (action, sym) = if actions.open && actions.selected < actions.filtered.len() {
@@ -150,8 +165,10 @@ priv fn view_emit_root_tiles(
         }
         let act_glyph = ui.Rect { x: right.x + (right.w - 84.0) * 0.5, y: right.y + 30.0, w: 84.0, h: 84.0 }
         view_emit_icon(mut vs, act_glyph, full_clip, sym, ICON_SF_SYMBOL, 1, 50.0, IconTint.Role { ink: if right_blue { Ink.Title } else { Ink.Quiet }, state: if right_blue { State.Selected } else { State.Rest } })
-        view_emit_root_tile_label(mut vs, right, action, if right_blue { Ink.Title } else { Ink.Text }, if right_blue { State.Selected } else { State.Rest }, false, full_clip)
-        view_text(mut vs, ui.Rect { x: right.right() - 30.0, y: right.bottom() - 30.0, w: 18.0, h: 18.0 }, full_clip, "↵", size: 13.0, weight: 1, align: 2, ink: Ink.Faint)
+        view_emit_root_tile_label(mut vs, right, action, if right_blue { Ink.Title } else { Ink.Text }, if right_blue { State.Selected } else { State.Rest }, false, false, full_clip)
+        let keycap = ui.Rect { x: right.right() - 48.0, y: right.bottom() - 30.0, w: 36.0, h: 20.0 }
+        view_layer_box(mut vs, keycap, full_clip, LAYER_BASE, 10.0, RULE_W, view_glass_themed(vs.th, GlassTone.Control), view_glass_themed(vs.th, GlassTone.ChipRim))
+        view_text(mut vs, keycap, full_clip, "⌘↵", size: TYPE_CHIP, weight: 1, align: 1, ink: Ink.Faint)
     }
 }
 
@@ -182,3 +199,13 @@ priv fn view_emit_root_list_sections(mut vs: LauncherViewState, lv: ListViewport
     }
 }
 
+
+priv fn view_emit_root_list_card(mut vs: LauncherViewState, full_clip: ui.Rect) {
+    let card = ui.Rect { x: ROOT_COL_X, y: ROOT_LIST_CARD_TOP, w: ROOT_COL_W, h: 452.0 - ROOT_LIST_CARD_TOP }
+    view_glass_quad(
+        mut vs, card, full_clip, 2, LAYER_BASE, ROOT_PANEL_RADIUS, RULE_W, 6.0, 0.024, 0.0,
+        view_faded(vs, view_glass_themed(vs.th, GlassTone.CardActive)),
+        view_faded(vs, view_glass_themed(vs.th, GlassTone.PopoverRim)),
+        sheen: 0.28, corner: 0.14, gradient: 0.010,
+    )
+}

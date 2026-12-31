@@ -286,6 +286,7 @@ priv fn view_emit_root_row(
         view_layer_box(mut vs, dot, list_clip, layer & ui.QUAD_OVERLAY, dot.w * 0.5, 0.0, ink, ui.Color.clear())
     }
     let right_edge: f32 = ROOT_COL_X + ROOT_COL_W - PAD_INNER
+    let show_action_btn = is_sel && row.kind is DisplayRowKind.App
     let meta_l: f32 = if show_cmd_num {
         let slot_lbl = "⌘${row_idx + 1}"
         let badge_l = view_emit_mini_keycaps(mut vs, right_edge, line_y + 9.0, slot_lbl, list_clip, layer, is_sel)
@@ -295,7 +296,7 @@ priv fn view_emit_root_row(
             badge_l - 10.0
         }
     } else {
-        let show_kind = root_row_show_kind_label(row, hide_row_types)
+        let show_kind = root_row_show_kind_label(row, hide_row_types) && !show_action_btn
         let kind_w: f32 = if show_kind { view_text_w(row.kind_label, TYPE_UI, 0) } else { 0.0 }
         let pin_glyph = row.is_pinned && !grouped
         let pin_w: f32 = if pin_glyph { if show_kind { 15.0 } else { 11.0 } } else { 0.0 }
@@ -311,7 +312,7 @@ priv fn view_emit_root_row(
             let kind_box_w = kind_w + 4.0
             view_text(mut vs, ui.Rect { x: right_edge - kind_box_w, y: line_y + 8.0, w: kind_box_w, h: 20.0 }, list_clip, row.kind_label, size: TYPE_UI, align: 2 | ov, ink: if is_sel { Ink.Quiet } else { Ink.Faint })
         }
-        let right_taken = kind_w + pin_w
+        let right_taken = kind_w + pin_w + (if show_action_btn { 26.0 } else { 0.0 })
         let hk_right = if right_taken > 0.0 { right_edge - right_taken - 10.0 } else { right_edge }
         if row_takes_hotkey(row) && OverrideStore.get_hotkey(st.overrides, row.uri_key) is .Some(hk) {
             view_emit_mini_keycaps(mut vs, hk_right, line_y + 9.0, app_hotkey_label(st, hk.label), list_clip, layer, is_sel)
@@ -335,6 +336,11 @@ priv fn view_emit_root_row(
             let sub = view_fit_text(row.subtitle, dir_w, TYPE_BODY, 0)
             view_text(mut vs, ui.Rect { x: dir_x, y: line_y + 8.0, w: dir_w, h: 20.0 }, list_clip, sub, size: TYPE_BODY, align: ov, ink: if is_sel { Ink.Quiet } else { Ink.Faint })
         }
+    }
+    if show_action_btn {
+        let btn = ui.Rect { x: right_edge - 22.0, y: line_y + 7.0, w: 22.0, h: 22.0 }
+        view_layer_box(mut vs, btn, list_clip, layer & ui.QUAD_OVERLAY, 11.0, RULE_W, view_glass_themed(vs.th, GlassTone.Control), view_glass_themed(vs.th, GlassTone.ChipRim))
+        view_text(mut vs, btn, list_clip, "…", size: TYPE_CHIP, weight: 1, align: 1 | ov, ink: Ink.Quiet)
     }
 }
 
@@ -460,6 +466,7 @@ priv fn view_emit_root_body(
         .None => false
     }
     if tile_mode && cur_h >= 440.0 {
+        view_emit_root_list_card(mut vs, full_clip)
         view_emit_root_list_header(mut vs, rows, query, full_clip)
     }
     if cur_h > HEADER_H + 4.0 {
@@ -525,7 +532,7 @@ priv fn view_emit_root_body(
     if tile_mode && !root_uses_stock_card(rows, has_widgets) && !screenshots_is_grid(st) && cur_h >= ROOT_PANEL_Y + ROOT_PANEL_H + 8.0 {
         view_emit_root_tiles(mut vs, st, rows, widgets, strip_sel, selected, query, glass, actions, full_clip)
     }
-    if cur_h >= 440.0 {
+    if cur_h >= 440.0 && !tile_mode {
         let footer_alpha = clamp_unit((cur_h - 440.0) / 20.0)
         let prev_fade = vs.fade
         let prev_hint = vs.hint_alpha
