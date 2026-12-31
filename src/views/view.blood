@@ -590,7 +590,10 @@ priv fn render_launcher(
     vs.sb_alpha = scrollbar_alpha(ScrollbarState { scroll_last_ns: st.input.scroll_last_ns, hover: vs.hover_scrollbar, dragging: sb_dragging, headless: options.headless }, t_ns)
     let active_backdrop = panel_effective_backdrop(st.platform, st.panel.glass.backdrop, st.panel.glass_backdrop_applied)
     let backed = options.headless || (st.platform.is_windows() && (active_backdrop is GlassBackdrop.Auto | GlassBackdrop.None))
-    view_emit_glass_card(mut vs, eff_glass, backed, panel_corner_radius(st.platform, active_backdrop), full_clip)
+    let root_floating = !options.headless && options.mode is ViewMode.Root && !focused_compact(st) && (st.scope is SearchScope.Root) && (st.input.active_arg is .None) && !template_form_open(st) && !script_output_open(st) && !whats_new_open(st) && (st.overlay.card is PanelCard.None)
+    if !root_floating {
+        view_emit_glass_card(mut vs, eff_glass, backed, panel_corner_radius(st.platform, active_backdrop), full_clip)
+    }
     let (mode_a, _, mode_moving) = view_drive_mode_fade(mut vs, vs.frame_snap, t_s)
     if focused_compact(st) {
         if vs.widget_motion.ready { vs.widget_motion = WidgetMotion {} }
