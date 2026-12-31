@@ -298,7 +298,7 @@ priv fn view_emit_root_row(
     } else {
         let show_kind = root_row_show_kind_label(row, hide_row_types) && !show_action_btn
         let kind_w: f32 = if show_kind { view_text_w(row.kind_label, TYPE_UI, 0) } else { 0.0 }
-        let pin_glyph = row.is_pinned && !grouped
+        let pin_glyph = row.is_pinned && !grouped && !show_action_btn
         let pin_w: f32 = if pin_glyph { if show_kind { 15.0 } else { 11.0 } } else { 0.0 }
         if pin_glyph {
             let pin_x = right_edge - kind_w - pin_w
